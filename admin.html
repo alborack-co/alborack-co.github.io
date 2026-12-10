@@ -119,8 +119,8 @@
   <div class="card">
     <h2>🏗️ المواقع المتسجلة (<span id="siteCount">0</span>)</h2>
     <table>
-      <thead><tr><th>الموقع</th><th>نصف القطر</th><th>على الخريطة</th><th></th></tr></thead>
-      <tbody id="sites"><tr><td colspan="4" class="muted">جاري التحميل…</td></tr></tbody>
+      <thead><tr><th>الموقع</th><th>نصف القطر</th><th>الحالة</th><th>على الخريطة</th><th></th></tr></thead>
+      <tbody id="sites"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
     </table>
   </div>
 </div>
@@ -272,13 +272,24 @@ function renderUnknown(){
   }).join('');
 }
 function renderSites(){
-  $('siteCount').textContent = sites.length;
-  if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="4" class="muted">لسه مفيش مواقع</td></tr>'; return; }
+  $('siteCount').textContent = sites.filter(function(s){ return s.active; }).length;
+  if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="5" class="muted">لسه مفيش مواقع</td></tr>'; return; }
   $('sites').innerHTML = sites.map(function(s, i){
-    return '<tr><td><b>' + esc(s.name) + '</b></td><td>' + esc(s.radius) + ' م</td>' +
-      '<td><a href="' + mapUrl(s.lat, s.lng) + '" target="_blank" rel="noopener">🗺️ افتح</a></td>' +
-      '<td><button class="btn sec sm" onclick="delSite(' + i + ')">🗑️ حذف</button></td></tr>';
+    return '<tr class="' + (s.active ? '' : 'stopped') + '"><td class="nw"><b>' + esc(s.name) + '</b></td><td class="nw">' + esc(s.radius) + ' م</td>' +
+      '<td class="nw">' + (s.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">منتهي</span>') + '</td>' +
+      '<td class="nw"><a href="' + mapUrl(s.lat, s.lng) + '" target="_blank" rel="noopener">🗺️ افتح</a></td>' +
+      '<td class="nw"><div class="acts">' +
+        '<button class="btn sec sm" onclick="toggleSite(' + i + ')">' + (s.active ? '🏁 إنهاء الموقع' : '✅ تشغيل') + '</button>' +
+        '<button class="btn sec sm" onclick="delSite(' + i + ')" title="للمواقع اللي اتسجلت بالغلط بس">🗑️ حذف</button>' +
+      '</div></td></tr>';
   }).join('');
+}
+function toggleSite(i){
+  var s = sites[i];
+  var q = s.active ? 'إنهاء موقع «' + s.name + '»؟\nالبصمات القديمة هتفضل باسمه، والبصمات الجديدة مش هتتقارن بيه.'
+                   : 'تشغيل موقع «' + s.name + '» تاني؟';
+  if (!confirm(q)) return;
+  api({ action: 'admin_site_toggle', name: s.name, active: !s.active }).then(function(r){ if (r.ok) loadSites(); else msg('siteMsg', r.error); });
 }
 function makeSite(i){
   var u = unknown[i];
@@ -296,7 +307,7 @@ function makeSite(i){
 }
 function delSite(i){
   var s = sites[i];
-  if (!confirm('حذف موقع «' + s.name + '»؟\nالبصمات اللي اتعملت فيه هتتشال منها اسم الموقع.')) return;
+  if (!confirm('⚠️ حذف موقع «' + s.name + '» نهائي؟\nالحذف للمواقع اللي اتسجلت بالغلط بس.\nكل البصمات القديمة اللي اتعملت فيه هيتشال منها اسم الموقع.\nلو الشغل في الموقع خلص، دوس «🏁 إنهاء الموقع» بدل الحذف.')) return;
   api({ action: 'admin_del_site', name: s.name }).then(function(r){ if (r.ok) loadSites(); else msg('siteMsg', r.error); });
 }
 
