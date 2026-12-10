@@ -13,7 +13,7 @@
   header img { width: 38px; height: 38px; border-radius: 8px; }
   header h1 { font-size: 20px; margin: 0; flex: 1; }
   header button { background: transparent; color: #fff; border: 1px solid #ffffff66; border-radius: 8px; padding: 6px 12px; font-family: inherit; cursor: pointer; }
-  .wrap { max-width: 1100px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
+  .wrap { max-width: 1400px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
   .card { background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
   h2 { font-size: 17px; margin: 0 0 14px; color: #12365a; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
@@ -37,7 +37,10 @@
   .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; }
   .in { background: #e7f6ee; color: #146c3c; } .out { background: #fdecec; color: #b42318; } .off { background: #eef1f5; color: #6b7280; }
   tr.stopped td { color: #9aa3af; }
-  .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .acts { display: flex; gap: 6px; flex-wrap: nowrap; }
+  .tw { overflow-x: auto; }
+  td.nw { white-space: nowrap; }
+  .sm { white-space: nowrap; }
   .muted { color: #9aa3af; font-size: 13px; }
   .hide { display: none !important; }
   #login { max-width: 420px; margin: 60px auto; }
@@ -85,17 +88,17 @@
   <!-- قائمة العمال -->
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <h2 style="margin:0">👷 العمال (<span id="count">0</span>)</h2>
+      <h2 style="margin:0">👥 الموظفين المسجلين (<span id="count">0</span>)</h2>
       <div class="row">
         <input class="search" id="q" placeholder="🔍 بحث بالاسم أو الكود" oninput="render()">
         <button class="btn sec" onclick="load()">🔄 تحديث</button>
       </div>
     </div>
     <div class="msg" id="listMsg"></div>
-    <table>
+    <div class="tw"><table>
       <thead><tr><th>الكود</th><th>الاسم</th><th>الموبايل</th><th>آخر تسجيل</th><th>الحالة</th><th>إجراءات</th></tr></thead>
       <tbody id="tbody"><tr><td colspan="6" class="muted">جاري التحميل…</td></tr></tbody>
-    </table>
+    </table></div>
   </div>
 
   <!-- أماكن جديدة -->
@@ -204,16 +207,16 @@ function render(){
     var idx = workers.indexOf(w);
     var last = w.last ? '<span class="pill ' + (w.last.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> ' + esc(w.last.time) : '<span class="muted">لسه</span>';
     return '<tr class="' + (w.active ? '' : 'stopped') + '">' +
-      '<td>' + esc(w.code) + '</td>' +
-      '<td>' + esc(w.name) + ' <button class="btn sec sm" onclick="rename(' + idx + ')" title="تعديل الاسم">✏️</button></td>' +
-      '<td style="direction:ltr;text-align:right">' + (w.phone ? esc(w.phone) : '<span class="muted">—</span>') +
+      '<td class="nw">' + esc(w.code) + '</td>' +
+      '<td class="nw">' + esc(w.name) + ' <button class="btn sec sm" onclick="rename(' + idx + ')" title="تعديل الاسم">✏️</button></td>' +
+      '<td class="nw" style="direction:ltr;text-align:right">' + (w.phone ? esc(w.phone) : '<span class="muted">—</span>') +
         ' <button class="btn sec sm" onclick="editPhone(' + idx + ')">✏️</button></td>' +
-      '<td>' + last + '</td>' +
-      '<td>' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + '</td>' +
-      '<td><div class="acts">' +
-        (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener" href="' + esc(waUrl(w)) + '">📲 ابعت اللينك</a>' +
+      '<td class="nw">' + last + '</td>' +
+      '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + '</td>' +
+      '<td class="nw"><div class="acts">' +
+        (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener" href="' + esc(waUrl(w)) + '">📲 ابعت</a>' +
                     '<button class="btn sec sm" onclick="copyMsg(workers[' + idx + '])">📋 نسخ</button>' : '') +
-        (w.device ? '<button class="btn sec sm" onclick="resetDev(' + idx + ')" title="لو العامل غيّر موبايله">📵 فك ربط الموبايل</button>' : '') +
+        (w.device ? '<button class="btn sec sm" onclick="resetDev(' + idx + ')" title="فك ربط الموبايل — لو العامل غيّر موبايله">📵 فك الربط</button>' : '') +
         '<button class="btn sec sm" onclick="toggle(' + idx + ')">' + (w.active ? '⛔ إيقاف' : '✅ تشغيل') + '</button>' +
         (w.last ? '' : '<button class="btn sec sm" onclick="delWorker(' + idx + ')" title="مسح نهائي (للي ملهوش بصمات بس)">🗑️ مسح</button>') +
       '</div></td></tr>';
