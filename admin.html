@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>المتحكم — حضور البراق</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: #f3f5f8; color: #1d2430; font-size: 15px; }
+  header { background: #12365a; color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
+  header img { width: 38px; height: 38px; border-radius: 8px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  header button { background: transparent; color: #fff; border: 1px solid #ffffff66; border-radius: 8px; padding: 6px 12px; font-family: inherit; cursor: pointer; }
+  .wrap { max-width: 1100px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  h2 { font-size: 17px; margin: 0 0 14px; color: #12365a; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5b6575; }
+  input { font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c7ced8; border-radius: 10px; min-width: 240px; }
+  input:focus { outline: 2px solid #12365a33; border-color: #12365a; }
+  .btn { font-family: inherit; font-size: 15px; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; font-weight: bold; }
+  .pri { background: #12365a; color: #fff; }
+  .wa { background: #1f9d55; color: #fff; text-decoration: none; display: inline-block; }
+  .sec { background: #eef1f5; color: #12365a; }
+  .sm { padding: 6px 10px; font-size: 13px; font-weight: normal; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; display: none; }
+  .msg.err { display: block; background: #fdecec; color: #b42318; }
+  .msg.ok { display: block; background: #e7f6ee; color: #146c3c; }
+  .result { margin-top: 16px; padding: 16px; border: 2px dashed #1f9d55; border-radius: 12px; display: none; }
+  .result .lk { direction: ltr; text-align: left; font-family: monospace; background: #f6f8fa; padding: 8px; border-radius: 8px; margin: 10px 0; word-break: break-all; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid #eef1f5; vertical-align: middle; }
+  th { font-size: 13px; color: #5b6575; font-weight: normal; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; }
+  .in { background: #e7f6ee; color: #146c3c; } .out { background: #fdecec; color: #b42318; } .off { background: #eef1f5; color: #6b7280; }
+  tr.stopped td { color: #9aa3af; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .muted { color: #9aa3af; font-size: 13px; }
+  .hide { display: none !important; }
+  #login { max-width: 420px; margin: 60px auto; }
+  .search { min-width: 200px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <h1>شاشة المتحكم — حضور البراق</h1>
+  <button id="logout" class="hide" onclick="logout()">خروج</button>
+</header>
+
+<!-- الدخول -->
+<div id="login" class="card">
+  <h2>دخول المتحكم</h2>
+  <div class="row">
+    <label style="flex:1">كلمة السر<input type="password" id="pw" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></label>
+  </div>
+  <label style="flex-direction:row;align-items:center;margin-top:10px;gap:8px"><input type="checkbox" id="remember" style="min-width:0" checked> افتكرني على الكمبيوتر ده</label>
+  <div style="margin-top:14px"><button class="btn pri" id="loginBtn" onclick="login()">دخول</button></div>
+  <div class="msg" id="loginMsg"></div>
+</div>
+
+<div id="app" class="wrap hide">
+  <!-- إضافة عامل -->
+  <div class="card">
+    <h2>➕ إضافة عامل جديد</h2>
+    <div class="row">
+      <label>اسم العامل (ثلاثي)<input id="name" placeholder="مثلاً: محمد أحمد علي"></label>
+      <label>رقم الموبايل (واتساب) — اختياري<input id="phone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right"></label>
+      <button class="btn pri" id="addBtn" onclick="addWorker()">إضافة وعمل اللينك</button>
+    </div>
+    <div class="msg" id="addMsg"></div>
+    <div class="result" id="result">
+      <div><b id="rName"></b> — كود <b id="rCode"></b></div>
+      <div class="lk" id="rLink"></div>
+      <div class="acts">
+        <a class="btn wa" id="rWa" target="_blank" rel="noopener">📲 ابعت على واتساب</a>
+        <button class="btn sec" onclick="copyMsg(current)">📋 نسخ الرسالة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- قائمة العمال -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">👷 العمال (<span id="count">0</span>)</h2>
+      <div class="row">
+        <input class="search" id="q" placeholder="🔍 بحث بالاسم أو الكود" oninput="render()">
+        <button class="btn sec" onclick="load()">🔄 تحديث</button>
+      </div>
+    </div>
+    <div class="msg" id="listMsg"></div>
+    <table>
+      <thead><tr><th>الكود</th><th>الاسم</th><th>الموبايل</th><th>آخر تسجيل</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="6" class="muted">جاري التحميل…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbz8WdHEri76uheF2KlxEf6TmMndfjgIuZB4XXRYYueluY34hw1IE5BZw_l3OBL6cE_RYw/exec';
+var K = null, workers = [], current = null;
+
+function $(i){ return document.getElementById(i); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function msg(id, text, ok){ var m = $(id); m.textContent = text || ''; m.className = 'msg' + (text ? (ok ? ' ok' : ' err') : ''); }
+function getK(){ try { return sessionStorage.getItem('alb_k') || localStorage.getItem('alb_k'); } catch (e) { return null; } }
+function saveK(k, remember){ try { sessionStorage.setItem('alb_k', k); if (remember) localStorage.setItem('alb_k', k); } catch (e) {} }
+function clearK(){ try { sessionStorage.removeItem('alb_k'); localStorage.removeItem('alb_k'); } catch (e) {} }
+
+function api(body){
+  body.k = K;
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); })
+    .then(function(r){ if (r && r.auth === false) { logout(); msg('loginMsg', r.error); } return r; });
+}
+
+function login(){
+  var pw = $('pw').value;
+  if (!pw) return;
+  K = pw; $('loginBtn').disabled = true; msg('loginMsg', '');
+  api({ action: 'admin_login' }).then(function(r){
+    $('loginBtn').disabled = false;
+    if (!r.ok) { msg('loginMsg', r.error || 'كلمة السر غلط'); K = null; return; }
+    saveK(pw, $('remember').checked); $('pw').value = '';
+    enter();
+  }).catch(function(){ $('loginBtn').disabled = false; msg('loginMsg', 'مفيش نت'); });
+}
+function enter(){ $('login').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); load(); $('name').focus(); }
+function logout(){ clearK(); K = null; $('app').classList.add('hide'); $('logout').classList.add('hide'); $('login').classList.remove('hide'); }
+
+function waText(w){
+  return 'السلام عليكم يا ' + w.name.split(' ')[0] + ' 👋\n' +
+         'ده تطبيق الحضور والانصراف بتاع شركة البراق.\n' +
+         '١- دوس على اللينك ده: ' + w.link + '\n' +
+         '٢- دوس «ثبّت تطبيق الحضور» وبعدين «تثبيت»\n' +
+         '٣- كل يوم افتح الأيقونة ودوس «حضور» لما توصل و«انصراف» لما تمشي ✅';
+}
+function waUrl(w){ return 'https://wa.me/' + (w.phone || '') + '?text=' + encodeURIComponent(waText(w)); }
+function copyMsg(w){
+  if (!w) return;
+  var t = waText(w);
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ alertOk('اتنسخت الرسالة ✔'); })
+    .catch(function(){ prompt('انسخ الرسالة:', t); });
+}
+function alertOk(t){ msg('listMsg', t, true); setTimeout(function(){ msg('listMsg', ''); }, 2500); }
+
+function addWorker(){
+  var name = $('name').value.trim().replace(/\s+/g, ' ');
+  if (name.split(' ').length < 2) { msg('addMsg', 'اكتب اسم العامل كامل (اتنين أو تلاتة أسماء)'); return; }
+  $('addBtn').disabled = true; msg('addMsg', ''); $('result').style.display = 'none';
+  api({ action: 'admin_add', name: name, phone: $('phone').value }).then(function(r){
+    $('addBtn').disabled = false;
+    if (!r.ok) { msg('addMsg', r.error); return; }
+    current = r.worker;
+    $('rName').textContent = r.worker.name; $('rCode').textContent = r.worker.code;
+    $('rLink').textContent = r.worker.link; $('rWa').href = waUrl(r.worker);
+    $('rWa').textContent = r.worker.phone ? '📲 ابعت على واتساب' : '📲 ابعت على واتساب (اختار الشخص)';
+    $('result').style.display = 'block';
+    $('name').value = ''; $('phone').value = '';
+    load();
+  }).catch(function(){ $('addBtn').disabled = false; msg('addMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+function load(){
+  api({ action: 'admin_list' }).then(function(r){
+    if (!r.ok) { msg('listMsg', r.error); return; }
+    workers = r.workers; render();
+  }).catch(function(){ msg('listMsg', 'مفيش نت — دوس تحديث'); });
+}
+
+function render(){
+  var q = $('q').value.trim();
+  var list = workers.filter(function(w){ return !q || w.name.indexOf(q) >= 0 || w.code.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+  $('count').textContent = workers.filter(function(w){ return w.active; }).length;
+  if (!list.length) { $('tbody').innerHTML = '<tr><td colspan="6" class="muted">مفيش عمال</td></tr>'; return; }
+  $('tbody').innerHTML = list.map(function(w, i){
+    var idx = workers.indexOf(w);
+    var last = w.last ? '<span class="pill ' + (w.last.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> ' + esc(w.last.time) : '<span class="muted">لسه</span>';
+    return '<tr class="' + (w.active ? '' : 'stopped') + '">' +
+      '<td>' + esc(w.code) + '</td>' +
+      '<td>' + esc(w.name) + '</td>' +
+      '<td style="direction:ltr;text-align:right">' + (w.phone ? esc(w.phone) : '<span class="muted">—</span>') +
+        ' <button class="btn sec sm" onclick="editPhone(' + idx + ')">✏️</button></td>' +
+      '<td>' + last + '</td>' +
+      '<td>' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + '</td>' +
+      '<td><div class="acts">' +
+        (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener" href="' + esc(waUrl(w)) + '">📲 ابعت اللينك</a>' +
+                    '<button class="btn sec sm" onclick="copyMsg(workers[' + idx + '])">📋 نسخ</button>' : '') +
+        (w.device ? '<button class="btn sec sm" onclick="resetDev(' + idx + ')" title="لو العامل غيّر موبايله">📵 فك ربط الموبايل</button>' : '') +
+        '<button class="btn sec sm" onclick="toggle(' + idx + ')">' + (w.active ? '⛔ إيقاف' : '✅ تشغيل') + '</button>' +
+      '</div></td></tr>';
+  }).join('');
+}
+
+function resetDev(i){
+  var w = workers[i];
+  if (!confirm('فك ربط موبايل ' + w.name + '؟\nأول موبايل يسجل بعد كده هيتربط بيه.')) return;
+  api({ action: 'admin_reset_device', code: w.code }).then(function(r){ if (r.ok) { alertOk('اتفك الربط ✔'); load(); } else msg('listMsg', r.error); });
+}
+function toggle(i){
+  var w = workers[i];
+  if (!confirm((w.active ? 'إيقاف ' : 'تشغيل ') + w.name + '؟' + (w.active ? '\nاللينك بتاعه هيبطل يشتغل، وسجله القديم هيفضل موجود.' : ''))) return;
+  api({ action: 'admin_toggle', code: w.code, active: !w.active }).then(function(r){ if (r.ok) load(); else msg('listMsg', r.error); });
+}
+function editPhone(i){
+  var w = workers[i];
+  var p = prompt('رقم موبايل ' + w.name + ' (واتساب):', w.phone ? '0' + String(w.phone).replace(/^20/, '') : '');
+  if (p === null) return;
+  api({ action: 'admin_phone', code: w.code, phone: p }).then(function(r){ if (r.ok) load(); else msg('listMsg', r.error); });
+}
+
+(function(){ K = getK(); if (K) enter(); })();
+</script>
+</body>
+</html>
