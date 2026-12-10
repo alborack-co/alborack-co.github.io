@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>حضور البراق</title>
+<meta name="theme-color" content="#12365a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حضور البراق">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: #f3f5f8; color: #1d2430;
+         min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: #12365a; color: #fff; padding: 16px 16px 14px; text-align: center; }
+  header .co { font-size: 13px; opacity: .8; }
+  header .nm { font-size: 24px; font-weight: bold; margin-top: 4px; min-height: 30px; }
+  header .clock { font-size: 34px; font-weight: bold; margin-top: 6px; }
+  header .dt { font-size: 13px; opacity: .8; }
+  main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .last { text-align: center; font-size: 15px; color: #5b6575; }
+  .btns { display: flex; flex-direction: column; gap: 16px; }
+  .btn { border: 0; border-radius: 22px; color: #fff; font-size: 34px; font-weight: bold; padding: 26px 10px;
+         box-shadow: 0 4px 12px rgba(0,0,0,.18); font-family: inherit; display: flex; align-items: center;
+         justify-content: center; gap: 16px; }
+  .btn .ar { font-size: 52px; line-height: 1; }
+  .btn:active { transform: scale(.97); }
+  .in  { background: #1f9d55; }
+  .out { background: #d64545; }
+  .card { background: #fff; border-radius: 18px; padding: 22px 16px; text-align: center;
+          box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .big { font-size: 26px; font-weight: bold; margin: 8px 0; }
+  .huge { font-size: 96px; line-height: 1; }
+  .ok { color: #1f9d55; } .err { color: #d64545; } .warn { color: #b7791f; font-size: 15px; margin-top: 8px; }
+  .spin { width: 54px; height: 54px; border: 6px solid #dde3ea; border-top-color: #12365a; border-radius: 50%;
+          margin: 10px auto; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .link { background: #fff; border: 1px solid #c7ced8; border-radius: 14px; padding: 14px; font-size: 18px;
+          font-family: inherit; color: #12365a; width: 100%; margin-top: 10px; }
+  .install { background: #12365a; color: #fff; border: 0; border-radius: 16px; padding: 18px; font-size: 20px;
+             font-family: inherit; width: 100%; font-weight: bold; }
+  .help { font-size: 16px; line-height: 1.9; text-align: right; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="co">البراق للمقاولات الكهروميكانيكية</div>
+  <div class="nm" id="nm"></div>
+  <div class="clock" id="clock">--:--</div>
+  <div class="dt" id="dt"></div>
+</header>
+
+<main>
+  <!-- تثبيت الأيقونة (بيظهر لو الصفحة مفتوحة في المتصفح مش كتطبيق) -->
+  <div id="inst" class="card hide">
+    <button class="install" id="instBtn">📲 ثبّت تطبيق الحضور على موبايلك</button>
+    <div class="help hide" id="instHelp"></div>
+  </div>
+
+  <div id="pick" class="hide">
+    <div class="last" id="last"></div>
+    <div class="btns" style="margin-top:12px">
+      <button class="btn in"  id="bIn"  onclick="go('IN')"><span class="ar">➜</span>حضور</button>
+      <button class="btn out" id="bOut" onclick="go('OUT')">انصراف<span class="ar">➜</span></button>
+    </div>
+  </div>
+
+  <div id="busy" class="card hide">
+    <div class="spin"></div>
+    <div class="big" id="busyT">جاري تحديد مكانك…</div>
+    <div class="last">خلّي الموقع (GPS) شغال</div>
+  </div>
+
+  <div id="res" class="card hide">
+    <div class="huge" id="resI"></div>
+    <div class="big" id="resT"></div>
+    <div id="resD" style="font-size:18px"></div>
+    <div class="warn" id="resW"></div>
+    <button class="link" onclick="home()">رجوع</button>
+  </div>
+
+  <div id="noloc" class="card hide">
+    <div class="huge err">📍</div>
+    <div class="big err">مش قادر أحدد مكانك</div>
+    <div class="last" id="nolocWhy"></div>
+    <button class="link" onclick="go(pending)">حاول تاني</button>
+    <button class="link" onclick="send(pending, null)">سجّل من غير مكان</button>
+    <button class="link" onclick="home()">إلغاء</button>
+  </div>
+
+  <div id="bad" class="card hide">
+    <div class="huge err">✖</div>
+    <div class="big err" id="badT">اللينك ده مش شغال</div>
+    <div class="last">كلّم الإدارة علشان تبعتلك اللينك بتاعك</div>
+  </div>
+
+  <div id="load" class="card">
+    <div class="spin"></div>
+    <div class="last">لحظة…</div>
+  </div>
+</main>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbz8WdHEri76uheF2KlxEf6TmMndfjgIuZB4XXRYYueluY34hw1IE5BZw_l3OBL6cE_RYw/exec';
+var KEY = 'alb_token';
+var token = null, boot = null, pending = null, deferredPrompt = null;
+
+function $(i){ return document.getElementById(i); }
+function show(id){ ['pick','busy','res','noloc','bad','load'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); }); }
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+function tick(){
+  var d = new Date(), h = d.getHours(), m = d.getMinutes(), ap = h >= 12 ? 'م' : 'ص';
+  h = h % 12 || 12;
+  $('clock').textContent = h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+  $('dt').textContent = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function deviceId(){
+  var v = store('alb_dev');
+  if (!v) { v = 'D' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store('alb_dev', v); }
+  return v || '';
+}
+
+/* ---- الاتصال بجوجل: من غير كوكيز علشان مشكلة الحسابات المتعددة ---- */
+function api(body){
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); });
+}
+
+/* ---- الصوت والاهتزاز ---- */
+function beep(ok){
+  try {
+    var c = new (window.AudioContext || window.webkitAudioContext)();
+    var notes = ok ? [660, 880] : [300, 200];
+    notes.forEach(function(f, i){
+      var o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = f; o.connect(g); g.connect(c.destination);
+      g.gain.setValueAtTime(0.25, c.currentTime + i * 0.18);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + i * 0.18 + 0.17);
+      o.start(c.currentTime + i * 0.18); o.stop(c.currentTime + i * 0.18 + 0.18);
+    });
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(ok ? 200 : [100, 80, 100]); } catch (e) {}
+}
+
+function home(){ show('pick'); }
+
+function go(type){
+  pending = type;
+  $('busyT').textContent = 'جاري تحديد مكانك…';
+  show('busy');
+  if (!navigator.geolocation) { noLoc('الموبايل مش بيدعم تحديد المكان'); return; }
+  navigator.geolocation.getCurrentPosition(function(p){ send(type, p.coords); }, function(err){
+    noLoc(err.code === 1 ? 'إذن الموقع مقفول — افتحه من إعدادات الموبايل'
+        : err.code === 3 ? 'تحديد المكان أخد وقت طويل' : 'الموقع (GPS) مقفول أو مفيش إشارة');
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+
+function noLoc(why){ $('nolocWhy').textContent = why; beep(false); show('noloc'); }
+
+function send(type, c){
+  $('busyT').textContent = 'جاري التسجيل…';
+  show('busy');
+  api({ action: 'punch', t: token, type: type,
+        lat: c ? c.latitude : null, lng: c ? c.longitude : null, acc: c ? c.accuracy : null, dev: deviceId() })
+  .then(done).catch(function(){ result(false, 'ما اتسجلش!', 'مفيش نت أو النت ضعيف — جرّب تاني', ''); });
+}
+
+function done(r){
+  if (!r || !r.ok) { result(false, 'ما اتسجلش', (r && (r.msg || r.error)) || '', ''); return; }
+  result(true, r.type === 'IN' ? 'تم تسجيل الحضور' : 'تم تسجيل الانصراف',
+         'الساعة ' + r.time + (r.site ? '<br>' + r.site : ''), (r.notes || []).join('، '));
+  boot.last = { type: r.type, time: r.time };
+  lastLine();
+}
+
+function result(ok, t, d, w){
+  $('resI').textContent = ok ? '✔' : '✖';
+  $('resI').className = 'huge ' + (ok ? 'ok' : 'err');
+  $('resT').className = 'big ' + (ok ? 'ok' : 'err');
+  $('resT').textContent = t; $('resD').innerHTML = d; $('resW').textContent = w;
+  beep(ok); show('res');
+}
+
+function lastLine(){
+  var l = boot && boot.last;
+  $('last').textContent = l ? ('آخر تسجيل: ' + (l.type === 'IN' ? 'حضور' : 'انصراف') + ' — ' + l.time) : '';
+  var box = $('bIn').parentNode;   // الزرار المتوقع يبقى فوق
+  if (l && l.type === 'IN') box.insertBefore($('bOut'), $('bIn')); else box.insertBefore($('bIn'), $('bOut'));
+}
+
+/* ---- التثبيت كأيقونة ---- */
+function isInstalled(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function setupInstall(){
+  if (isInstalled()) return;
+  $('inst').classList.remove('hide');
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/i.test(ua);
+  var inApp = /WhatsApp|FBAN|FBAV|Instagram/i.test(ua);
+  $('instBtn').onclick = function(){
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+      return;
+    }
+    var h = $('instHelp');
+    h.classList.remove('hide');
+    if (ios) {
+      h.innerHTML = '١- دوس زرار المشاركة <b>⬆️</b> تحت<br>٢- اختار <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣- دوس <b>«إضافة»</b>';
+    } else if (inApp) {
+      h.innerHTML = '١- دوس <b>⋮</b> فوق<br>٢- اختار <b>«فتح في Chrome»</b><br>٣- دوس الزرار ده تاني هناك';
+    } else {
+      h.innerHTML = '١- دوس <b>⋮</b> فوق على الجنب<br>٢- اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣- دوس <b>«تثبيت»</b>';
+    }
+  };
+}
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
+window.addEventListener('appinstalled', function(){ $('inst').classList.add('hide'); });
+
+/* ---- البداية ---- */
+(function init(){
+  tick(); setInterval(tick, 10000);
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+
+  var q = new URLSearchParams(location.search).get('t');
+  if (q) { store(KEY, q); history.replaceState(null, '', location.pathname); }
+  token = q || store(KEY);
+  if (!token) { $('nm').textContent = ''; show('bad'); return; }
+
+  // الاسم من آخر مرة (علشان الصفحة تفتح بسرعة حتى لو النت بطيء)
+  var cached = store('alb_name');
+  if (cached) { $('nm').textContent = cached; boot = { last: null }; show('pick'); }
+
+  api({ action: 'boot', t: token }).then(function(b){
+    if (!b || !b.ok) { if (!cached) show('bad'); else { $('badT').textContent = 'الكود بتاعك اتوقف'; show('bad'); } return; }
+    boot = b; store('alb_name', b.name);
+    $('nm').textContent = b.name; lastLine();
+    if (!$('pick').classList.contains('hide') || !cached) show('pick');
+    setupInstall();
+  }).catch(function(){
+    if (!cached) { $('badT').textContent = 'مفيش نت'; show('bad'); }
+    else setupInstall();
+  });
+})();
+</script>
+</body>
+</html>
