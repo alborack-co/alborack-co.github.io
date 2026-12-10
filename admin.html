@@ -97,6 +97,29 @@
       <tbody id="tbody"><tr><td colspan="6" class="muted">جاري التحميل…</td></tr></tbody>
     </table>
   </div>
+
+  <!-- أماكن جديدة -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">📍 أماكن جديدة (بصمات مش جنب أي موقع متسجل)</h2>
+      <button class="btn sec" onclick="loadSites()">🔄 تحديث</button>
+    </div>
+    <div class="muted" style="margin-bottom:10px">اختار بصمة اتعملت من موقع شغل حقيقي (يُفضّل من المشرف) ودوس «اعتبره موقع». أي حد يبصم جنبه بعد كده هيتعرف لوحده.</div>
+    <div class="msg" id="siteMsg"></div>
+    <table>
+      <thead><tr><th>الوقت</th><th>العامل</th><th>المكان</th><th>الدقة</th><th></th></tr></thead>
+      <tbody id="unk"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- المواقع -->
+  <div class="card">
+    <h2>🏗️ المواقع المتسجلة (<span id="siteCount">0</span>)</h2>
+    <table>
+      <thead><tr><th>الموقع</th><th>نصف القطر</th><th>على الخريطة</th><th></th></tr></thead>
+      <tbody id="sites"><tr><td colspan="4" class="muted">جاري التحميل…</td></tr></tbody>
+    </table>
+  </div>
 </div>
 
 <script>
@@ -129,7 +152,7 @@ function login(){
     enter();
   }).catch(function(){ $('loginBtn').disabled = false; msg('loginMsg', 'مفيش نت'); });
 }
-function enter(){ $('login').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); load(); $('name').focus(); }
+function enter(){ $('login').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); load(); loadSites(); $('name').focus(); }
 function logout(){ clearK(); K = null; $('app').classList.add('hide'); $('logout').classList.add('hide'); $('login').classList.remove('hide'); }
 
 function waText(w){
@@ -211,6 +234,53 @@ function editPhone(i){
   var p = prompt('رقم موبايل ' + w.name + ' (واتساب):', w.phone ? '0' + String(w.phone).replace(/^20/, '') : '');
   if (p === null) return;
   api({ action: 'admin_phone', code: w.code, phone: p }).then(function(r){ if (r.ok) load(); else msg('listMsg', r.error); });
+}
+
+/* ---- المواقع ---- */
+var unknown = [], sites = [];
+function mapUrl(lat, lng){ return 'https://www.google.com/maps?q=' + lat + ',' + lng; }
+function loadSites(){
+  api({ action: 'admin_unknown' }).then(function(r){ if (r.ok) { unknown = r.rows; renderUnknown(); } else msg('siteMsg', r.error); });
+  api({ action: 'admin_sites' }).then(function(r){ if (r.ok) { sites = r.sites; renderSites(); } });
+}
+function renderUnknown(){
+  if (!unknown.length) { $('unk').innerHTML = '<tr><td colspan="5" class="muted">مفيش أماكن جديدة 👍</td></tr>'; return; }
+  $('unk').innerHTML = unknown.map(function(u, i){
+    var weak = Number(u.acc) > 50;
+    return '<tr><td>' + esc(u.time) + '</td><td>' + esc(u.name) + ' <span class="muted">(' + esc(u.code) + ')</span></td>' +
+      '<td><a href="' + mapUrl(u.lat, u.lng) + '" target="_blank" rel="noopener">🗺️ افتح على الخريطة</a>' +
+        (u.site ? ' <span class="muted">— بعيد ' + esc(u.dist) + ' م عن ' + esc(u.site) + '</span>' : '') + '</td>' +
+      '<td>' + (u.acc ? esc(u.acc) + ' م' : '—') + (weak ? ' <span class="pill out">ضعيفة</span>' : '') + '</td>' +
+      '<td><button class="btn pri sm" onclick="makeSite(' + i + ')">اعتبره موقع</button></td></tr>';
+  }).join('');
+}
+function renderSites(){
+  $('siteCount').textContent = sites.length;
+  if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="4" class="muted">لسه مفيش مواقع</td></tr>'; return; }
+  $('sites').innerHTML = sites.map(function(s, i){
+    return '<tr><td><b>' + esc(s.name) + '</b></td><td>' + esc(s.radius) + ' م</td>' +
+      '<td><a href="' + mapUrl(s.lat, s.lng) + '" target="_blank" rel="noopener">🗺️ افتح</a></td>' +
+      '<td><button class="btn sec sm" onclick="delSite(' + i + ')">🗑️ حذف</button></td></tr>';
+  }).join('');
+}
+function makeSite(i){
+  var u = unknown[i];
+  if (Number(u.acc) > 50 && !confirm('دقة البصمة دي ' + u.acc + ' متر (ضعيفة). المكان ممكن يبقى مش مظبوط.\nتكمل برضه؟')) return;
+  var name = prompt('اسم الموقع (مثلاً: مستشفى المعادي):');
+  if (!name || !name.trim()) return;
+  var rad = prompt('نصف القطر بالمتر (المسافة المسموح بيها حوالين الموقع):', '300');
+  if (rad === null) return;
+  msg('siteMsg', 'جاري الحفظ…', true);
+  api({ action: 'admin_add_site', name: name.trim(), radius: Number(rad) || 300, lat: u.lat, lng: u.lng }).then(function(r){
+    if (!r.ok) { msg('siteMsg', r.error); return; }
+    msg('siteMsg', 'اتضاف الموقع «' + name.trim() + '» ✔ — واتحدّث ' + r.updated + ' بصمة في السجل', true);
+    loadSites(); load();
+  });
+}
+function delSite(i){
+  var s = sites[i];
+  if (!confirm('حذف موقع «' + s.name + '»؟\nالبصمات اللي اتعملت فيه هتتشال منها اسم الموقع.')) return;
+  api({ action: 'admin_del_site', name: s.name }).then(function(r){ if (r.ok) loadSites(); else msg('siteMsg', r.error); });
 }
 
 (function(){ K = getK(); if (K) enter(); })();
