@@ -205,7 +205,7 @@ function render(){
     var last = w.last ? '<span class="pill ' + (w.last.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> ' + esc(w.last.time) : '<span class="muted">لسه</span>';
     return '<tr class="' + (w.active ? '' : 'stopped') + '">' +
       '<td>' + esc(w.code) + '</td>' +
-      '<td>' + esc(w.name) + '</td>' +
+      '<td>' + esc(w.name) + ' <button class="btn sec sm" onclick="rename(' + idx + ')" title="تعديل الاسم">✏️</button></td>' +
       '<td style="direction:ltr;text-align:right">' + (w.phone ? esc(w.phone) : '<span class="muted">—</span>') +
         ' <button class="btn sec sm" onclick="editPhone(' + idx + ')">✏️</button></td>' +
       '<td>' + last + '</td>' +
@@ -215,6 +215,7 @@ function render(){
                     '<button class="btn sec sm" onclick="copyMsg(workers[' + idx + '])">📋 نسخ</button>' : '') +
         (w.device ? '<button class="btn sec sm" onclick="resetDev(' + idx + ')" title="لو العامل غيّر موبايله">📵 فك ربط الموبايل</button>' : '') +
         '<button class="btn sec sm" onclick="toggle(' + idx + ')">' + (w.active ? '⛔ إيقاف' : '✅ تشغيل') + '</button>' +
+        (w.last ? '' : '<button class="btn sec sm" onclick="delWorker(' + idx + ')" title="مسح نهائي (للي ملهوش بصمات بس)">🗑️ مسح</button>') +
       '</div></td></tr>';
   }).join('');
 }
@@ -228,6 +229,19 @@ function toggle(i){
   var w = workers[i];
   if (!confirm((w.active ? 'إيقاف ' : 'تشغيل ') + w.name + '؟' + (w.active ? '\nاللينك بتاعه هيبطل يشتغل، وسجله القديم هيفضل موجود.' : ''))) return;
   api({ action: 'admin_toggle', code: w.code, active: !w.active }).then(function(r){ if (r.ok) load(); else msg('listMsg', r.error); });
+}
+function rename(i){
+  var w = workers[i];
+  var n = prompt('الاسم الصحيح لـ ' + w.code + ':', w.name);
+  if (n === null) return;
+  n = n.trim().replace(/\s+/g, ' ');
+  if (!n || n === w.name) return;
+  api({ action: 'admin_rename', code: w.code, name: n }).then(function(r){ if (r.ok) { alertOk('اتعدل الاسم ✔'); load(); } else msg('listMsg', r.error); });
+}
+function delWorker(i){
+  var w = workers[i];
+  if (!confirm('مسح ' + w.name + ' (' + w.code + ') نهائي؟\nاللينك بتاعه هيبطل يشتغل ومش هيرجع.')) return;
+  api({ action: 'admin_delete', code: w.code }).then(function(r){ if (r.ok) { alertOk('اتمسح ✔'); load(); } else msg('listMsg', r.error); });
 }
 function editPhone(i){
   var w = workers[i];
