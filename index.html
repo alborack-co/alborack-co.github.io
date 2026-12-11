@@ -94,6 +94,9 @@
   .pxBtns { display: flex; gap: 10px; margin-top: 12px; }
   .pxBtns button { flex: 1; border: 0; border-radius: 14px; padding: 18px 8px; font-size: 22px; font-weight: bold; font-family: inherit; color: #fff; }
   .pxMsg { margin-top: 12px; font-size: 17px; }
+  .pxBtns button[disabled] { background: #c9ced6 !important; color: #f3f5f8; }
+  .pxBtns button .sub { display: block; font-size: 13px; font-weight: normal; margin-top: 4px; }
+  .fld select { font-family: inherit; font-size: 20px; padding: 12px; border: 2px solid #c7ced8; border-radius: 12px; background: #fff; }
 </style>
 </head>
 <body>
@@ -120,7 +123,7 @@
     </div>
     <button class="restBtn" id="bRest" onclick="openRest()">🌴 راحة</button>
     <div class="tools hide" id="tools">
-      <button class="appr" id="apprBtn" onclick="openReqs()">📋 طلبات التصاريح (<span id="apprN">0</span>)</button>
+      <button class="appr" id="apprBtn" onclick="openReqs()">📋 طلبات التصاريح <span id="apprC">(<span id="apprN">0</span>)</span><span id="apprAll" class="hide">— كل المواقع</span></button>
       <button class="tool2 hide" id="presentBtn" onclick="openPresent()">👷 الحاضرين النهارده</button>
       <button class="tool2" onclick="openProxy()">📝 بصمة لعامل بكوده</button>
     </div>
@@ -205,13 +208,14 @@
   <!-- المصرح: بصمة لعامل بكوده -->
   <div id="proxy" class="card hide">
     <div class="big">📝 بصمة لعامل</div>
-    <div class="last">اكتب كود العامل (مثلاً 5 أو E-005). البصمة بتاخد مكان موبايلك ووقت جوجل، وبيتكتب جنبها اسمك.</div>
+    <div class="last">اختار الموقع واكتب كود العامل (مثلاً 5 أو E-005). البصمة بتتسجل في الموقع اللي اخترته بوقت جوجل، وبيتكتب جنبها اسمك.</div>
+    <label class="fld">الموقع<select id="pxSite"></select></label>
     <label class="fld">كود العامل<input id="pxCode" inputmode="numeric" placeholder="مثلاً 5" style="direction:ltr;text-align:center" onkeydown="if(event.key==='Enter')pxLookup()"></label>
     <button class="go" onclick="pxLookup()">🔍 دوّر</button>
     <div id="pxFound" class="hide">
       <div class="pxName" id="pxName"></div>
       <div class="last" id="pxLast"></div>
-      <div class="pxBtns"><button class="in" onclick="pxGo('IN')">حضور</button><button class="out" onclick="pxGo('OUT')">انصراف</button></div>
+      <div class="pxBtns" id="pxBtns"><button class="in" id="pxIn" onclick="pxGo('IN')">حضور<span class="sub" id="pxSubIn"></span></button><button class="out" id="pxOut" onclick="pxGo('OUT')">انصراف<span class="sub" id="pxSubOut"></span></button></div>
     </div>
     <div class="pxMsg" id="pxMsg"></div>
     <button class="link" onclick="home(); refreshBoot()">رجوع</button>
@@ -408,6 +412,7 @@ function lastLine(){
     (dec.status === 'موافق' ? 'اتقبل' : 'اترفض') + (dec.note ? ' — ' + escH(dec.note) : '') + '</span>') : '');
   if (boot && boot.approver) {
     $('tools').classList.remove('hide'); $('apprN').textContent = boot.pending_count || 0;
+    $('apprC').classList.toggle('hide', !!boot.general); $('apprAll').classList.toggle('hide', !boot.general);
     $('presentBtn').classList.toggle('hide', !(boot.my_sites && boot.my_sites.length));
   }
   var box = $('bIn').parentNode;   // الزرار المفتوح يبقى فوق
@@ -445,7 +450,7 @@ function openPresent(){
   api({ action: 'present', t: token }).then(function(r){
     if (!r || !r.ok) { $('presentList').innerHTML = '<div class="card err">' + escH((r && r.error) || 'حصلت مشكلة') + '</div>'; return; }
     presentRows = [];
-    if (!r.sites.length) { $('presentList').innerHTML = '<div class="card">مفيش مواقع متعيّن انت مصرحها</div>'; return; }
+    if (!r.sites.length) { $('presentList').innerHTML = '<div class="card">' + (boot.general ? 'لسه محدش حضر النهارده في أي موقع' : 'مفيش مواقع متعيّن انت مصرحها') + '</div>'; return; }
     $('presentList').innerHTML = r.sites.map(function(s){
       var here = s.rows.filter(function(x){ return !x.out_time; }).length;
       return '<div class="sitehd">🏗️ ' + escH(s.site) + ' — ' + s.rows.length + ' حضروا' + (s.rows.length ? ' · ' + here + ' لسه موجودين' : '') + '</div>' +
@@ -473,7 +478,25 @@ function cancelPresent(i){
 
 /* ---- المرحلة 5: بصمة لعامل بكوده (المصرح) ---- */
 var pxWorker = null;
-function openProxy(){ $('pxCode').value = ''; $('pxFound').classList.add('hide'); $('pxMsg').innerHTML = ''; pxWorker = null; show('proxy'); setTimeout(function(){ try { $('pxCode').focus(); } catch (e) {} }, 100); }
+function openProxy(){
+  var sites = (boot && boot.my_sites) || [], keep = $('pxSite').value;
+  $('pxSite').innerHTML = sites.map(function(s){ return '<option>' + escH(s) + '</option>'; }).join('');
+  if (keep && sites.indexOf(keep) >= 0) $('pxSite').value = keep;
+  $('pxCode').value = ''; $('pxFound').classList.add('hide'); pxWorker = null;
+  $('pxMsg').innerHTML = sites.length ? '' : '<span class="err">مفيش مواقع متعيّن انت مصرحها — كلّم المتحكم</span>';
+  show('proxy'); setTimeout(function(){ try { $('pxCode').focus(); } catch (e) {} }, 100);
+}
+/* زراير الحضور والانصراف للعامل — نفس منطق الشاشة الرئيسية */
+function pxButtons(r){
+  var l = r.last, p = r.pending || {};
+  var recent = l && l.iso && (Date.now() - new Date(l.iso).getTime()) < BLOCK_HOURS * 3600000;
+  var lockIn = !!(recent && l.type === 'IN') || !!p.IN, lockOut = !l || !!(recent && l.type === 'OUT') || !!p.OUT;
+  if (p.IN && !l) lockOut = !!p.OUT;
+  $('pxIn').disabled = lockIn; $('pxOut').disabled = lockOut;
+  $('pxSubIn').textContent = p.IN ? '⏳ مستني موافقة (' + p.IN + ')' : (lockIn ? '✔ اتسجل ' + l.time : '');
+  $('pxSubOut').textContent = p.OUT ? '⏳ مستني موافقة (' + p.OUT + ')' : (lockOut && l ? '✔ اتسجل ' + l.time : '');
+  if (lockIn && !lockOut) $('pxBtns').insertBefore($('pxOut'), $('pxIn')); else $('pxBtns').insertBefore($('pxIn'), $('pxOut'));
+}
 function pxLookup(){
   var c = $('pxCode').value.trim();
   if (!c) return;
@@ -483,23 +506,19 @@ function pxLookup(){
     pxWorker = r; $('pxMsg').innerHTML = '';
     $('pxName').textContent = r.name + ' (' + r.code + ')';
     $('pxLast').textContent = r.last ? 'آخر تسجيل: ' + (r.last.type === 'IN' ? 'حضور' : 'انصراف') + ' — ' + r.last.time : 'لسه مسجلش قبل كده';
+    pxButtons(r);
     $('pxFound').classList.remove('hide');
   }).catch(function(){ $('pxMsg').innerHTML = '<span class="err">مفيش نت</span>'; });
 }
 function pxGo(type){
   if (!pxWorker) return;
-  $('pxMsg').innerHTML = '<span class="last">جاري تحديد مكانك…</span>';
-  if (!navigator.geolocation) { pxSend(type, null, '', ''); return; }
-  navigator.geolocation.getCurrentPosition(function(p){ pxSend(type, p.coords, '', ''); },
-    function(){ if (confirm('مش قادر أحدد مكانك — تسجل من غير مكان؟')) pxSend(type, null, '', ''); else $('pxMsg').innerHTML = ''; },
-    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  if (!$('pxSite').value) { $('pxMsg').innerHTML = '<span class="err">اختار الموقع</span>'; return; }
+  pxSend(type, '');
 }
-function pxSend(type, c, place, reason){
+function pxSend(type, reason){
   $('pxMsg').innerHTML = '<span class="last">جاري التسجيل…</span>';
-  api({ action: 'proxy_punch', t: token, code: pxWorker.code, type: type, dev: deviceId(),
-        lat: c ? c.latitude : null, lng: c ? c.longitude : null, acc: c ? c.accuracy : null, place: place, reason: reason }).then(function(r){
-    if (r && r.need_place) { var pl = prompt('انت مش في موقع متسجل — اكتب العامل فين:', place || ''); if (pl && pl.trim().length >= 3) pxSend(type, c, pl.trim(), reason); else $('pxMsg').innerHTML = '<span class="err">ما اتسجلش — لازم تكتب المكان</span>'; return; }
-    if (r && r.need_reason) { var rs = prompt((r.msg || 'بره المواعيد') + ':', ''); if (rs && rs.trim().length >= 3) pxSend(type, c, place, rs.trim()); else $('pxMsg').innerHTML = '<span class="err">ما اتسجلش — لازم تكتب السبب</span>'; return; }
+  api({ action: 'proxy_punch', t: token, code: pxWorker.code, type: type, dev: deviceId(), site: $('pxSite').value, reason: reason }).then(function(r){
+    if (r && r.need_reason) { var rs = prompt((r.msg || 'بره المواعيد') + ':', ''); if (rs && rs.trim().length >= 3) pxSend(type, rs.trim()); else $('pxMsg').innerHTML = '<span class="err">ما اتسجلش — لازم تكتب السبب</span>'; return; }
     if (!r || !r.ok) { beep(false); $('pxMsg').innerHTML = '<span class="err">✖ ' + escH((r && (r.msg || r.error)) || 'حصلت مشكلة') + '</span>'; return; }
     beep(true);
     if (r.pending) {
@@ -507,7 +526,7 @@ function pxSend(type, c, place, reason){
         (r.to ? 'وافق عليه من «📋 طلبات التصاريح»' : 'رايح للمتحكم') + '</span>';
       boot.pending_count = (boot.pending_count || 0) + (r.to && r.to.code === boot.code ? 1 : 0);
     } else {
-      $('pxMsg').innerHTML = '<span class="ok">✔ اتسجل ' + (type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(r.name) + ' الساعة ' + escH(r.time) + '</span>';
+      $('pxMsg').innerHTML = '<span class="ok">✔ اتسجل ' + (type === 'IN' ? 'حضور' : 'انصراف') + ' ' + escH(r.name) + ' الساعة ' + escH(r.time) + ' — ' + escH(r.site) + '</span>';
     }
     $('pxFound').classList.add('hide'); $('pxCode').value = ''; pxWorker = null;
   }).catch(function(){ $('pxMsg').innerHTML = '<span class="err">مفيش نت — جرّب تاني</span>'; });
@@ -529,6 +548,7 @@ function openReqs(){
         '<div class="what"><b>' + (q.type === 'IN' ? 'حضور' : 'انصراف') + '</b> الساعة ' + escH(q.time) + ' <span class="tag">' + escH(q.kind) + '</span></div>' +
         '<div class="why">' + escH(q.reason) + '</div>' +
         '<div class="sm">📍 ' + where + map + '</div>' +
+        (boot.general ? '<div class="sm">👤 ' + (q.proxy && q.to && q.to.code === boot.code ? 'بصمة انت عملتها' : q.to ? 'رايح لـ ' + escH(q.to.name) : 'رايح للمتحكم') + '</div>' : '') +
         '<div class="acts"><button class="yes" onclick="decide(' + i + ',\'approve\')">✔ موافقة</button>' +
         '<button class="no" onclick="decide(' + i + ',\'reject\')">✖ رفض</button></div></div>';
     }).join('');
