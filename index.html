@@ -68,6 +68,10 @@
   .rq .acts { display: flex; gap: 10px; margin-top: 12px; }
   .rq .acts button { flex: 1; border: 0; border-radius: 12px; padding: 14px; font-size: 20px; font-weight: bold; font-family: inherit; color: #fff; }
   .rq .yes { background: #1f9d55; } .rq .no { background: #d64545; }
+  .wa { display: block; background: #1f9d55; color: #fff; text-decoration: none; border-radius: 14px; padding: 14px; font-size: 19px;
+        font-weight: bold; margin-top: 12px; text-align: center; }
+  .wa.sm { display: inline-block; font-size: 15px; padding: 8px 14px; margin-top: 6px; }
+  .to { font-size: 15px; color: #5b6575; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -106,6 +110,8 @@
     <div class="big" id="resT"></div>
     <div id="resD" style="font-size:18px"></div>
     <div class="warn" id="resW"></div>
+    <div class="to hide" id="resTo"></div>
+    <a class="wa hide" id="resWa" target="_blank" rel="noopener">📲 ابعت للمسؤول على واتساب</a>
     <button class="link" onclick="home()">رجوع</button>
   </div>
 
@@ -270,8 +276,12 @@ function done(r){
     $('resT').className = 'big pend'; $('resT').textContent = 'اتبعت طلب تصريح';
     $('resD').innerHTML = (r.type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + escH(r.time) + ' (' + escH(r.kind) + ')<br>مستني موافقة المسؤول';
     $('resW').textContent = 'لو اتقبل هيتسجل بالساعة دي. افتح التطبيق بعد شوية تشوف الرد.';
+    var q = { id: r.req_id, type: r.type, kind: r.kind, hm: r.time, status: 'مستني', reason: r.reason, perm_site: r.perm_site, to: r.to };
+    $('resTo').innerHTML = toLine(q); $('resTo').classList.remove('hide');
+    var wa = waReq(q);
+    if (wa) { $('resWa').href = wa; $('resWa').classList.remove('hide'); } else $('resWa').classList.add('hide');
     beep(true); show('res');
-    boot.mine = [{ id: r.req_id, type: r.type, kind: r.kind, hm: r.time, status: 'مستني' }].concat(boot.mine || []);
+    boot.mine = [q].concat(boot.mine || []);
     lastLine(); return;
   }
   if (!r || !r.ok) {
@@ -286,7 +296,23 @@ function done(r){
   lastLine();
 }
 
+/* ---- واتساب لمسؤول الموقع ---- */
+function waReq(q){
+  if (!q || !q.to || !q.to.phone) return '';
+  var me = (boot && boot.name) || store('alb_name') || '';
+  var t = 'السلام عليكم يا ' + String(q.to.name).split(' ')[0] + '\n' +
+          'أنا ' + me + ' — طلبت تصريح ' + (q.type === 'IN' ? 'حضور' : 'انصراف') + ' الساعة ' + q.hm + ' (' + q.kind + ')' +
+          (q.perm_site ? ' في ' + q.perm_site : '') + '.\n' +
+          (q.reason ? 'السبب: ' + q.reason + '\n' : '') +
+          'ياريت توافق من تطبيق الحضور ← «📋 طلبات التصاريح»';
+  return 'https://wa.me/' + q.to.phone + '?text=' + encodeURIComponent(t);
+}
+function toLine(q){
+  return q.to ? ('الطلب راح لـ <b>' + escH(q.to.name) + '</b> (مسؤول ' + escH(q.perm_site) + ')') : 'الطلب راح للإدارة (المتحكم)';
+}
+
 function result(ok, t, d, w){
+  $('resTo').classList.add('hide'); $('resWa').classList.add('hide');
   $('resI').textContent = ok ? '✔' : '✖';
   $('resI').className = 'huge ' + (ok ? 'ok' : 'err');
   $('resT').className = 'big ' + (ok ? 'ok' : 'err');
@@ -311,8 +337,10 @@ function lastLine(){
   if (pout) { lockOut = true; $('bOut').disabled = true; $('sOut').textContent = '⏳ مستني موافقة (' + pout.hm + ')'; }
   if (pin && !l) { $('bOut').disabled = false; $('sOut').textContent = ''; lockOut = false; }   // أول مرة وحضوره مستني
   var dec = mine.filter(function(q){ return q.status !== 'مستني'; })[0];
-  $('mine').innerHTML = dec ? ('<span class="' + (dec.status === 'موافق' ? 'y">✔ ' : 'n">✖ ') + 'طلب ' + (dec.type === 'IN' ? 'الحضور' : 'الانصراف') +
-    ' (' + escH(dec.hm) + ') ' + (dec.status === 'موافق' ? 'اتقبل' : 'اترفض') + (dec.note ? ' — ' + escH(dec.note) : '') + '</span>') : '';
+  var pq = pin || pout, pend = '';
+  if (pq) { var wl = waReq(pq); pend = '<div class="p">⏳ ' + toLine(pq) + '</div>' + (wl ? '<a class="wa sm" target="_blank" rel="noopener" href="' + escH(wl) + '">📲 فكّره على واتساب</a>' : ''); }
+  $('mine').innerHTML = pend + (dec ? ('<span class="' + (dec.status === 'موافق' ? 'y">✔ ' : 'n">✖ ') + 'طلب ' + (dec.type === 'IN' ? 'الحضور' : 'الانصراف') +
+    ' (' + escH(dec.hm) + ') ' + (dec.status === 'موافق' ? 'اتقبل' : 'اترفض') + (dec.note ? ' — ' + escH(dec.note) : '') + '</span>') : '');
   if (boot && boot.approver) { $('apprBtn').classList.remove('hide'); $('apprN').textContent = boot.pending_count || 0; }
   var box = $('bIn').parentNode;   // الزرار المفتوح يبقى فوق
   if (lockIn) box.insertBefore($('bOut'), $('bIn')); else box.insertBefore($('bIn'), $('bOut'));
@@ -342,7 +370,7 @@ function openReqs(){
 function decide(i, d){
   var q = reqRows[i], note = '';
   if (d === 'reject') {
-    var hint = q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : 'مش هيتسجل';
+    var hint = q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل';
     note = prompt('رفض طلب ' + q.name + ' — ' + hint + '\nسبب الرفض (اختياري):', '');
     if (note === null) return;
   }

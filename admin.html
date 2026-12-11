@@ -97,7 +97,7 @@
       <h2 style="margin:0">📋 طلبات التصاريح <span class="n hide" id="reqN"></span></h2>
       <button class="btn sec" onclick="loadReqs()">🔄 تحديث</button>
     </div>
-    <div class="muted" style="margin-bottom:10px">المواعيد: حضور 8:00–9:03، انصراف من 4:45، الجمعة إجازة. بره كده البصمة بتبقى طلب لحد ما مسؤول (✔ في عمود «مسؤول تصاريح» تحت) أو المتحكم يقرر. الموافقة بتتسجل بوقت الطلب. الرفض: حضور بدري ← 8:00، تأخير ← بوقته + «تأخير مرفوض»، انصراف بدري أو جمعة ← مبيتسجلش. اسمك (المتحكم) بيتاخد من خانة «اسمك» في جزء البصمات.</div>
+    <div class="muted" style="margin-bottom:10px">المواعيد: حضور 8:00–9:03، انصراف 4:45–8:00 م، الجمعة إجازة. بره كده البصمة بتبقى طلب لحد ما مسؤول (✔ في عمود «مسؤول تصاريح» تحت) أو المتحكم يقرر. الطلب بيروح لمسؤول الموقع اللي العامل بصم فيه (بتختاره من جدول المواقع تحت)، وبره المواقع أو موقع من غير مسؤول ← للمتحكم بس. الموافقة بتتسجل بوقت الطلب. الرفض: حضور بدري ← 8:00، تأخير ← بوقته + «تأخير مرفوض»، سهر بعد 8 م ← 8:00 م، انصراف بدري أو جمعة ← مبيتسجلش. اسمك (المتحكم) بيتاخد من خانة «اسمك» في جزء البصمات.</div>
     <div class="msg" id="reqMsg"></div>
     <div class="tw"><table>
       <thead><tr><th>رقم</th><th>الوقت</th><th>العامل</th><th>الطلب</th><th>السبب</th><th>المكان</th><th>القرار</th></tr></thead>
@@ -208,8 +208,8 @@
     <div class="muted" style="margin-bottom:10px">العلاوة بتتسجل مع كل بصمة وقت ما تتعمل. لو غيّرت النسبة، البصمات القديمة بتفضل بنسبتها القديمة.</div>
     <div class="msg" id="sitesMsg"></div>
     <table>
-      <thead><tr><th>الموقع</th><th>نصف القطر</th><th>علاوة على الأجر %</th><th>الحالة</th><th>على الخريطة</th><th></th></tr></thead>
-      <tbody id="sites"><tr><td colspan="6" class="muted">جاري التحميل…</td></tr></tbody>
+      <thead><tr><th>الموقع</th><th>نصف القطر</th><th>علاوة على الأجر %</th><th>مسؤول التصاريح</th><th>الحالة</th><th>على الخريطة</th><th></th></tr></thead>
+      <tbody id="sites"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
     </table>
   </div>
 </div>
@@ -283,7 +283,7 @@ function addWorker(){
 function load(){
   api({ action: 'admin_list' }).then(function(r){
     if (!r.ok) { msg('listMsg', r.error); return; }
-    workers = r.workers; render(); fillWorkers();
+    workers = r.workers; render(); fillWorkers(); if (sites.length) renderSites();
   }).catch(function(){ msg('listMsg', 'مفيش نت — دوس تحديث'); });
 }
 
@@ -364,13 +364,18 @@ function renderUnknown(){
 }
 function renderSites(){
   $('siteCount').textContent = sites.filter(function(s){ return s.active; }).length;
-  if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="6" class="muted">لسه مفيش مواقع</td></tr>'; return; }
+  if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="7" class="muted">لسه مفيش مواقع</td></tr>'; return; }
+  var appr = workers.filter(function(w){ return w.approver && w.active; });
   $('sites').innerHTML = sites.map(function(s, i){
     return '<tr class="' + (s.active ? '' : 'stopped') + '"><td class="nw"><b>' + esc(s.name) + '</b></td><td class="nw">' + esc(s.radius) + ' م</td>' +
       '<td class="nw"><input class="pct" id="pct' + i + '" type="number" min="0" max="200" step="0.5" value="' + esc(s.allowance || 0) + '"' +
         ' oninput="$(\'sv' + i + '\').classList.remove(\'hide\')" onkeydown="if(event.key===\'Enter\')saveAllow(' + i + ')"> % ' +
         '<button class="btn pri sm hide" id="sv' + i + '" onclick="saveAllow(' + i + ')">💾 حفظ</button></td>' +
       '<td class="nw">' + (s.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">منتهي</span>') + '</td>' +
+      '<td class="nw"><select onchange="setSiteAppr(' + i + ', this)" style="min-width:150px;padding:6px 8px;font-size:15px">' +
+        '<option value="">— المتحكم بس —</option>' + appr.map(function(w){ return '<option value="' + esc(w.code) + '"' + (s.approver === w.code ? ' selected' : '') + '>' + esc(w.name) + '</option>'; }).join('') +
+        (s.approver && !appr.some(function(w){ return w.code === s.approver; }) ? '<option value="' + esc(s.approver) + '" selected>⚠️ ' + esc(s.approver) + ' (مبقاش مسؤول — الطلبات للمتحكم)</option>' : '') +
+      '</select></td>' +
       '<td class="nw"><a href="' + mapUrl(s.lat, s.lng) + '" target="_blank" rel="noopener">🗺️ افتح</a></td>' +
       '<td class="nw"><div class="acts">' +
         '<button class="btn sec sm" onclick="toggleSite(' + i + ')">' + (s.active ? '🏁 إنهاء الموقع' : '✅ تشغيل') + '</button>' +
@@ -564,7 +569,8 @@ function renderReqs(){
         (q.note ? ' — ' + esc(q.note) : '') + (q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>';
     return '<tr' + (q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
       '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
-      '<td class="nw"><span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span></td>' +
+      '<td class="nw"><span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>' +
+        (q.status === 'مستني' ? '<div class="muted" style="margin-top:4px">رايح لـ: ' + (q.to ? esc(q.to.name) : 'المتحكم بس') + '</div>' : '') + '</td>' +
       '<td><span class="why">' + esc(q.reason) + '</span></td><td>' + where + '</td><td>' + dec + '</td></tr>';
   }).join('');
 }
@@ -573,7 +579,7 @@ function decideA(i, d){
   var by = needBy('reqMsg'); if (!by) return;
   var note = '';
   if (d === 'reject') {
-    var hint = q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : 'مش هيتسجل';
+    var hint = q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل';
     note = prompt('رفض طلب ' + q.name + ' (' + q.kind + ') — ' + hint + '\nسبب الرفض (اختياري):', '');
     if (note === null) return;
   }
@@ -583,11 +589,22 @@ function decideA(i, d){
     loadReqs(); loadPunches(); load();
   }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
 }
+function setSiteAppr(i, el){
+  var s = sites[i], code = el.value;
+  api({ action: 'admin_site_approver', name: s.name, code: code }).then(function(r){
+    if (!r.ok) { msg('sitesMsg', r.error); renderSites(); return; }
+    s.approver = code;
+    var w = workers.find(function(x){ return x.code === code; });
+    msg('sitesMsg', 'تصاريح «' + s.name + '» بقت ' + (w ? 'لـ ' + w.name : 'للمتحكم بس') + ' ✔', true);
+    setTimeout(function(){ msg('sitesMsg', ''); }, 3000);
+    loadReqs();
+  }).catch(function(){ msg('sitesMsg', 'مفيش نت — جرّب تاني'); renderSites(); });
+}
 function setAppr(i, el){
   var w = workers[i];
   api({ action: 'admin_approver', code: w.code, on: el.checked }).then(function(r){
     if (!r.ok) { el.checked = !el.checked; msg('listMsg', r.error); return; }
-    w.approver = el.checked;
+    w.approver = el.checked; renderSites(); loadReqs();
     alertOk(w.name + (el.checked ? ' بقى مسؤول تصاريح ✔ (يفتح التطبيق تاني علشان يظهرله الزرار)' : ' مبقاش مسؤول تصاريح'));
   }).catch(function(){ el.checked = !el.checked; msg('listMsg', 'مفيش نت — جرّب تاني'); });
 }
