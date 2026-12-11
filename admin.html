@@ -45,6 +45,9 @@
   .hide { display: none !important; }
   #login { max-width: 420px; margin: 60px auto; }
   .search { min-width: 200px; }
+  input.code { min-width: 0; width: 130px; direction: ltr; text-align: right; }
+  input.pct { min-width: 0; width: 80px; padding: 6px 8px; font-size: 15px; direction: ltr; text-align: center; }
+  .wplace { color: #9b1c1c; }
 </style>
 </head>
 <body>
@@ -72,8 +75,10 @@
     <div class="row">
       <label>اسم العامل (ثلاثي)<input id="name" placeholder="مثلاً: محمد أحمد علي"></label>
       <label>رقم الموبايل (واتساب) — اختياري<input id="phone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right"></label>
+      <label>الكود — اختياري<input id="code" class="code" placeholder="تلقائي"></label>
       <button class="btn pri" id="addBtn" onclick="addWorker()">إضافة وعمل اللينك</button>
     </div>
+    <div class="muted" style="margin-top:8px">سيب الكود فاضي والبرنامج يدي الكود اللي بعده. لو فيه كود فاضي في النص (عامل اتمسح)، اكتبه هنا، مثلاً E-004 أو 4.</div>
     <div class="msg" id="addMsg"></div>
     <div class="result" id="result">
       <div><b id="rName"></b> — كود <b id="rCode"></b></div>
@@ -118,9 +123,11 @@
   <!-- المواقع -->
   <div class="card">
     <h2>🏗️ المواقع المتسجلة (<span id="siteCount">0</span>)</h2>
+    <div class="muted" style="margin-bottom:10px">العلاوة بتتسجل مع كل بصمة وقت ما تتعمل. لو غيّرت النسبة، البصمات القديمة بتفضل بنسبتها القديمة.</div>
+    <div class="msg" id="sitesMsg"></div>
     <table>
-      <thead><tr><th>الموقع</th><th>نصف القطر</th><th>الحالة</th><th>على الخريطة</th><th></th></tr></thead>
-      <tbody id="sites"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
+      <thead><tr><th>الموقع</th><th>نصف القطر</th><th>علاوة على الأجر %</th><th>الحالة</th><th>على الخريطة</th><th></th></tr></thead>
+      <tbody id="sites"><tr><td colspan="6" class="muted">جاري التحميل…</td></tr></tbody>
     </table>
   </div>
 </div>
@@ -178,7 +185,7 @@ function addWorker(){
   var name = $('name').value.trim().replace(/\s+/g, ' ');
   if (name.split(' ').length < 2) { msg('addMsg', 'اكتب اسم العامل كامل (اتنين أو تلاتة أسماء)'); return; }
   $('addBtn').disabled = true; msg('addMsg', ''); $('result').style.display = 'none';
-  api({ action: 'admin_add', name: name, phone: $('phone').value }).then(function(r){
+  api({ action: 'admin_add', name: name, phone: $('phone').value, code: $('code').value.trim() }).then(function(r){
     $('addBtn').disabled = false;
     if (!r.ok) { msg('addMsg', r.error); return; }
     current = r.worker;
@@ -186,7 +193,7 @@ function addWorker(){
     $('rLink').textContent = r.worker.link; $('rWa').href = waUrl(r.worker);
     $('rWa').textContent = r.worker.phone ? '📲 ابعت على واتساب' : '📲 ابعت على واتساب (اختار الشخص)';
     $('result').style.display = 'block';
-    $('name').value = ''; $('phone').value = '';
+    $('name').value = ''; $('phone').value = ''; $('code').value = '';
     load();
   }).catch(function(){ $('addBtn').disabled = false; msg('addMsg', 'مفيش نت — جرّب تاني'); });
 }
@@ -266,16 +273,20 @@ function renderUnknown(){
     var weak = Number(u.acc) > 50;
     return '<tr><td>' + esc(u.time) + '</td><td>' + esc(u.name) + ' <span class="muted">(' + esc(u.code) + ')</span></td>' +
       '<td><a href="' + mapUrl(u.lat, u.lng) + '" target="_blank" rel="noopener">🗺️ افتح على الخريطة</a>' +
-        (u.site ? ' <span class="muted">— بعيد ' + esc(u.dist) + ' م عن ' + esc(u.site) + '</span>' : '') + '</td>' +
+        (u.site ? ' <span class="muted">— بعيد ' + esc(u.dist) + ' م عن ' + esc(u.site) + '</span>' : '') +
+        (u.place ? '<br><span class="wplace">العامل كتب: ' + esc(u.place) + '</span>' : '') + '</td>' +
       '<td>' + (u.acc ? esc(u.acc) + ' م' : '—') + (weak ? ' <span class="pill out">ضعيفة</span>' : '') + '</td>' +
       '<td><button class="btn pri sm" onclick="makeSite(' + i + ')">اعتبره موقع</button></td></tr>';
   }).join('');
 }
 function renderSites(){
   $('siteCount').textContent = sites.filter(function(s){ return s.active; }).length;
-  if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="5" class="muted">لسه مفيش مواقع</td></tr>'; return; }
+  if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="6" class="muted">لسه مفيش مواقع</td></tr>'; return; }
   $('sites').innerHTML = sites.map(function(s, i){
     return '<tr class="' + (s.active ? '' : 'stopped') + '"><td class="nw"><b>' + esc(s.name) + '</b></td><td class="nw">' + esc(s.radius) + ' م</td>' +
+      '<td class="nw"><input class="pct" id="pct' + i + '" type="number" min="0" max="200" step="0.5" value="' + esc(s.allowance || 0) + '"' +
+        ' oninput="$(\'sv' + i + '\').classList.remove(\'hide\')" onkeydown="if(event.key===\'Enter\')saveAllow(' + i + ')"> % ' +
+        '<button class="btn pri sm hide" id="sv' + i + '" onclick="saveAllow(' + i + ')">💾 حفظ</button></td>' +
       '<td class="nw">' + (s.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">منتهي</span>') + '</td>' +
       '<td class="nw"><a href="' + mapUrl(s.lat, s.lng) + '" target="_blank" rel="noopener">🗺️ افتح</a></td>' +
       '<td class="nw"><div class="acts">' +
@@ -283,6 +294,20 @@ function renderSites(){
         '<button class="btn sec sm" onclick="delSite(' + i + ')" title="للمواقع اللي اتسجلت بالغلط بس">🗑️ حذف</button>' +
       '</div></td></tr>';
   }).join('');
+}
+function saveAllow(i){
+  var s = sites[i], v = $('pct' + i).value.trim();
+  if (v === '') v = '0';
+  var n = Number(v);
+  if (!isFinite(n) || n < 0 || n > 200) { msg('sitesMsg', 'نسبة العلاوة لازم تكون رقم من 0 لـ 200'); return; }
+  $('sv' + i).disabled = true;
+  api({ action: 'admin_site_allowance', name: s.name, allowance: n }).then(function(r){
+    $('sv' + i).disabled = false;
+    if (!r.ok) { msg('sitesMsg', r.error); return; }
+    s.allowance = r.allowance; $('sv' + i).classList.add('hide');
+    msg('sitesMsg', 'علاوة «' + s.name + '» بقت ' + r.allowance + '% ✔ (للبصمات الجديدة)', true);
+    setTimeout(function(){ msg('sitesMsg', ''); }, 3000);
+  }).catch(function(){ $('sv' + i).disabled = false; msg('sitesMsg', 'مفيش نت — جرّب تاني'); });
 }
 function toggleSite(i){
   var s = sites[i];
@@ -294,12 +319,14 @@ function toggleSite(i){
 function makeSite(i){
   var u = unknown[i];
   if (Number(u.acc) > 50 && !confirm('دقة البصمة دي ' + u.acc + ' متر (ضعيفة). المكان ممكن يبقى مش مظبوط.\nتكمل برضه؟')) return;
-  var name = prompt('اسم الموقع (مثلاً: مستشفى المعادي):');
+  var name = prompt('اسم الموقع (مثلاً: مستشفى المعادي):', u.place || '');
   if (!name || !name.trim()) return;
   var rad = prompt('نصف القطر بالمتر (المسافة المسموح بيها حوالين الموقع):', '300');
   if (rad === null) return;
+  var allow = prompt('نسبة العلاوة على الأجور في الموقع ده % (اكتب 0 لو مفيش علاوة):', '0');
+  if (allow === null) return;
   msg('siteMsg', 'جاري الحفظ…', true);
-  api({ action: 'admin_add_site', name: name.trim(), radius: Number(rad) || 300, lat: u.lat, lng: u.lng }).then(function(r){
+  api({ action: 'admin_add_site', name: name.trim(), radius: Number(rad) || 300, allowance: allow, lat: u.lat, lng: u.lng }).then(function(r){
     if (!r.ok) { msg('siteMsg', r.error); return; }
     msg('siteMsg', 'اتضاف الموقع «' + name.trim() + '» ✔ — واتحدّث ' + r.updated + ' بصمة في السجل', true);
     loadSites(); load();
