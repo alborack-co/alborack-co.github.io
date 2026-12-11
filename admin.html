@@ -70,6 +70,12 @@
   .yes { background: #1f9d55; color: #fff; } .no { background: #d64545; color: #fff; }
   .rcard h2 .n { background: #d64545; color: #fff; border-radius: 20px; padding: 0 10px; font-size: 14px; }
   input.chk { min-width: 0; width: 20px; height: 20px; cursor: pointer; }
+  /* شريط تمرير للجداول الطويلة + زرار التحديث بيلف */
+  .scrollbox { max-height: 380px; overflow: auto; border: 1px solid #eef1f5; border-radius: 10px; }
+  .scrollbox thead th { position: sticky; top: 0; background: #fff; z-index: 1; box-shadow: 0 1px 0 #eef1f5; }
+  .spinning { display: inline-block; animation: rot .8s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .btn.done { background: #e7f6ee; color: #146c3c; }
 </style>
 </head>
 <body>
@@ -95,11 +101,11 @@
   <div class="card rcard">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">📋 طلبات التصاريح <span class="n hide" id="reqN"></span></h2>
-      <button class="btn sec" onclick="loadReqs()">🔄 تحديث</button>
+      <button class="btn sec" onclick="refresh(this, loadReqs)">🔄 تحديث</button>
     </div>
     <div class="muted" style="margin-bottom:10px">المواعيد: حضور 8:00–9:03، انصراف 4:45–8:00 م، الجمعة إجازة. بره كده البصمة بتبقى طلب لحد ما مسؤول (✔ في عمود «مسؤول تصاريح» تحت) أو المتحكم يقرر. الطلب بيروح لمسؤول الموقع اللي العامل بصم فيه (بتختاره من جدول المواقع تحت)، وبره المواقع أو موقع من غير مسؤول ← للمتحكم بس. الموافقة بتتسجل بوقت الطلب. الرفض: حضور بدري ← 8:00، تأخير ← بوقته + «تأخير مرفوض»، سهر بعد 8 م ← 8:00 م، انصراف بدري أو جمعة ← مبيتسجلش. اسمك (المتحكم) بيتاخد من خانة «اسمك» في جزء البصمات.</div>
     <div class="msg" id="reqMsg"></div>
-    <div class="tw"><table>
+    <div class="tw scrollbox"><table>
       <thead><tr><th>رقم</th><th>الوقت</th><th>العامل</th><th>الطلب</th><th>السبب</th><th>المكان</th><th>القرار</th></tr></thead>
       <tbody id="reqs"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
@@ -132,7 +138,7 @@
       <h2 style="margin:0">👥 الموظفين المسجلين (<span id="count">0</span>)</h2>
       <div class="row">
         <input class="search" id="q" placeholder="🔍 بحث بالاسم أو الكود" oninput="render()">
-        <button class="btn sec" onclick="load()">🔄 تحديث</button>
+        <button class="btn sec" onclick="refresh(this, load)">🔄 تحديث</button>
       </div>
     </div>
     <div class="msg" id="listMsg"></div>
@@ -150,7 +156,7 @@
       <label>العامل<select id="pWorker" onchange="loadPunches()"><option value="">كل العمال</option></select></label>
       <label>من يوم<input type="date" id="pFrom" onchange="loadPunches()"></label>
       <label>لحد يوم<input type="date" id="pTo" onchange="loadPunches()"></label>
-      <button class="btn sec" onclick="loadPunches()">🔄 عرض</button>
+      <button class="btn sec" onclick="refresh(this, loadPunches)">🔄 تحديث</button>
       <button class="btn pri" onclick="openForm()">➕ بصمة يدوي</button>
     </div>
     <div class="muted" style="margin-top:8px">البصمة عمرها ما بتتمسح: «🚫 إلغاء» بيشطبها، و«✏️ تعديل» بيشطبها ويضيف واحدة صح. كل تعديل بيتسجل باسمك والوقت والسبب.</div>
@@ -182,7 +188,7 @@
       </div>
     </div>
 
-    <div class="tw"><table>
+    <div class="tw scrollbox"><table>
       <thead><tr><th>رقم</th><th>الوقت</th><th>العامل</th><th>النوع</th><th>المكان</th><th>ملاحظات / مراجعة</th><th></th></tr></thead>
       <tbody id="punches"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
@@ -192,14 +198,14 @@
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">📍 أماكن جديدة (بصمات مش جنب أي موقع متسجل)</h2>
-      <button class="btn sec" onclick="loadSites()">🔄 تحديث</button>
+      <button class="btn sec" onclick="refresh(this, loadSites)">🔄 تحديث</button>
     </div>
     <div class="muted" style="margin-bottom:10px">اختار بصمة اتعملت من موقع شغل حقيقي (يُفضّل من المشرف) ودوس «اعتبره موقع». أي حد يبصم جنبه بعد كده هيتعرف لوحده.</div>
     <div class="msg" id="siteMsg"></div>
-    <table>
+    <div class="tw scrollbox"><table>
       <thead><tr><th>الوقت</th><th>العامل</th><th>المكان</th><th>الدقة</th><th></th></tr></thead>
       <tbody id="unk"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
-    </table>
+    </table></div>
   </div>
 
   <!-- المواقع -->
@@ -211,6 +217,14 @@
       <thead><tr><th>الموقع</th><th>نصف القطر</th><th>علاوة على الأجر %</th><th>مسؤول التصاريح</th><th>الحالة</th><th>على الخريطة</th><th></th></tr></thead>
       <tbody id="sites"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
     </table>
+  </div>
+
+  <!-- الأرشيف (المرحلة 4) -->
+  <div class="card">
+    <h2>🗄️ الأرشيف</h2>
+    <div class="muted">بينقل البصمات الأقدم من شهرين (62 يوم) من «السجل» لصفحة «أرشيف السجل»، والطلبات اللي اتحسمت والأقدم من شهرين لصفحة «أرشيف التصاريح» — جوه نفس الشيت. الترقيم مبيتغيرش، وERPNext بيقرا من الأرشيف كمان. البصمات اللي في الأرشيف متتعدلش من الشاشة دي.</div>
+    <div class="msg" id="arcMsg"></div>
+    <div style="margin-top:12px"><button class="btn pri" id="arcBtn" onclick="archive()">🗄️ أرشفة الأقدم من شهرين</button></div>
   </div>
 </div>
 
@@ -281,10 +295,24 @@ function addWorker(){
 }
 
 function load(){
-  api({ action: 'admin_list' }).then(function(r){
-    if (!r.ok) { msg('listMsg', r.error); return; }
+  return api({ action: 'admin_list' }).then(function(r){
+    if (!r.ok) { msg('listMsg', r.error); return false; }
     workers = r.workers; render(); fillWorkers(); if (sites.length) renderSites();
-  }).catch(function(){ msg('listMsg', 'مفيش نت — دوس تحديث'); });
+  }).catch(function(){ msg('listMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+
+/* زرار التحديث: الأيقونة بتلف لحد ما البيانات توصل من جوجل */
+function refresh(btn, fn){
+  if (btn.disabled) return;
+  var label = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinning">🔄</span> جاري التحديث…';
+  Promise.resolve(fn()).then(function(v){
+    btn.disabled = false;
+    btn.innerHTML = v === false ? '⚠️ ماتحدّثش' : '✔ اتحدّث';
+    btn.classList.toggle('done', v !== false);
+    setTimeout(function(){ btn.innerHTML = label; btn.classList.remove('done'); }, 1500);
+  });
 }
 
 function render(){
@@ -347,8 +375,11 @@ function editPhone(i){
 var unknown = [], sites = [];
 function mapUrl(lat, lng){ return 'https://www.google.com/maps?q=' + lat + ',' + lng; }
 function loadSites(){
-  api({ action: 'admin_unknown' }).then(function(r){ if (r.ok) { unknown = r.rows; renderUnknown(); } else msg('siteMsg', r.error); });
-  api({ action: 'admin_sites' }).then(function(r){ if (r.ok) { sites = r.sites; renderSites(); fillSites(); } });
+  return Promise.all([
+    api({ action: 'admin_unknown' }).then(function(r){ if (r.ok) { unknown = r.rows; renderUnknown(); } else { msg('siteMsg', r.error); return false; } }),
+    api({ action: 'admin_sites' }).then(function(r){ if (r.ok) { sites = r.sites; renderSites(); fillSites(); } else return false; })
+  ]).then(function(a){ return a.indexOf(false) >= 0 ? false : true; })
+    .catch(function(){ msg('siteMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
 function renderUnknown(){
   if (!unknown.length) { $('unk').innerHTML = '<tr><td colspan="5" class="muted">مفيش أماكن جديدة 👍</td></tr>'; return; }
@@ -359,7 +390,8 @@ function renderUnknown(){
         (u.site ? ' <span class="muted">— بعيد ' + esc(u.dist) + ' م عن ' + esc(u.site) + '</span>' : '') +
         (u.place ? '<br><span class="wplace">العامل كتب: ' + esc(u.place) + '</span>' : '') + '</td>' +
       '<td>' + (u.acc ? esc(u.acc) + ' م' : '—') + (weak ? ' <span class="pill out">ضعيفة</span>' : '') + '</td>' +
-      '<td><button class="btn pri sm" onclick="makeSite(' + i + ')">اعتبره موقع</button></td></tr>';
+      '<td><div class="acts"><button class="btn pri sm" onclick="makeSite(' + i + ')">اعتبره موقع</button>' +
+        '<button class="btn sec sm" onclick="unkHide(' + i + ')" title="يشيله من القايمة بس — البصمة بتفضل في السجل">✖ تجاهل</button></div></td></tr>';
   }).join('');
 }
 function renderSites(){
@@ -437,7 +469,7 @@ function initPunches(){
   try { $('by').value = localStorage.getItem('alb_by') || ''; } catch (e) {}
   var now = new Date();
   $('pTo').value = cairo(now);
-  $('pFrom').value = cairo(new Date(now.getTime() - 86400000));   // امبارح والنهارده
+  $('pFrom').value = cairo(new Date(now.getTime() - 6 * 86400000));   // آخر 7 أيام
 }
 function saveBy(){ try { localStorage.setItem('alb_by', $('by').value.trim()); } catch (e) {} }
 function needBy(mid){
@@ -462,10 +494,10 @@ function fillSites(){
   $('fSite').value = keep;
 }
 function loadPunches(){
-  api({ action: 'admin_punches', code: $('pWorker').value, from: $('pFrom').value, to: $('pTo').value }).then(function(r){
-    if (!r.ok) { msg('punchMsg', r.error); return; }
+  return api({ action: 'admin_punches', code: $('pWorker').value, from: $('pFrom').value, to: $('pTo').value }).then(function(r){
+    if (!r.ok) { msg('punchMsg', r.error); return false; }
     punches = r.rows; renderPunches();
-  }).catch(function(){ msg('punchMsg', 'مفيش نت — دوس عرض'); });
+  }).catch(function(){ msg('punchMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
 function renderPunches(){
   if (!punches.length) { $('punches').innerHTML = '<tr><td colspan="7" class="muted">مفيش بصمات في الأيام دي</td></tr>'; return; }
@@ -551,22 +583,23 @@ function cancelP(i){
 /* ---- المرحلة 3: التصاريح ---- */
 var reqs = [];
 function loadReqs(){
-  api({ action: 'admin_reqs', days: 3 }).then(function(r){
-    if (!r.ok) { msg('reqMsg', r.error); return; }
+  return api({ action: 'admin_reqs', days: 30 }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); return false; }
     reqs = r.rows; renderReqs();
-  }).catch(function(){ msg('reqMsg', 'مفيش نت — دوس تحديث'); });
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
 function renderReqs(){
   var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
   $('reqN').textContent = np; $('reqN').classList.toggle('hide', !np);
-  if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="7" class="muted">مفيش طلبات في آخر 3 أيام 👍</td></tr>'; return; }
+  if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="7" class="muted">مفيش طلبات 👍</td></tr>'; return; }
   $('reqs').innerHTML = reqs.map(function(q, i){
     var where = q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
     if (q.lat !== '' && q.lat != null) where += ' <a href="' + mapUrl(q.lat, q.lng) + '" target="_blank" rel="noopener">🗺️</a>';
     var dec = q.status === 'مستني'
       ? '<div class="acts"><button class="btn sm yes" onclick="decideA(' + i + ',\'approve\')">✔ موافقة</button><button class="btn sm no" onclick="decideA(' + i + ',\'reject\')">✖ رفض</button></div>'
       : '<span class="pill ' + (q.status === 'موافق' ? 'in' : 'out') + '">' + esc(q.status) + '</span> <span class="muted">' + esc(q.by) + ' — ' + esc(q.decided) +
-        (q.note ? ' — ' + esc(q.note) : '') + (q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>';
+        (q.note ? ' — ' + esc(q.note) : '') + (q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>' +
+        ' <button class="btn sec sm" onclick="reqHide(' + i + ')" title="يشيله من الشاشة بس — بيفضل في الشيت">✖ إخفاء</button>';
     return '<tr' + (q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
       '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
       '<td class="nw"><span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>' +
@@ -607,6 +640,41 @@ function setAppr(i, el){
     w.approver = el.checked; renderSites(); loadReqs();
     alertOk(w.name + (el.checked ? ' بقى مسؤول تصاريح ✔ (يفتح التطبيق تاني علشان يظهرله الزرار)' : ' مبقاش مسؤول تصاريح'));
   }).catch(function(){ el.checked = !el.checked; msg('listMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- إخفاء من الشاشة بس (البيانات بتفضل في الشيت) ---- */
+function reqHide(i){
+  var q = reqs[i];
+  api({ action: 'admin_req_hide', id: q.id }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); return; }
+    reqs.splice(i, 1); renderReqs();
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
+}
+function unkHide(i){
+  var u = unknown[i];
+  api({ action: 'admin_unk_hide', id: u.id }).then(function(r){
+    if (!r.ok) { msg('siteMsg', r.error); return; }
+    unknown.splice(i, 1); renderUnknown();
+  }).catch(function(){ msg('siteMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- المرحلة 4: الأرشيف ---- */
+function archive(){
+  var b = $('arcBtn');
+  b.disabled = true; msg('arcMsg', 'جاري العد…', true);
+  api({ action: 'admin_archive' }).then(function(r){
+    b.disabled = false;
+    if (!r.ok) { msg('arcMsg', r.error); return; }
+    if (!r.log && !r.reqs) { msg('arcMsg', 'مفيش حاجة أقدم من ' + r.cutoff + ' — مفيش أرشفة 👍', true); return; }
+    if (!confirm('هيتنقل للأرشيف:\n• ' + r.log + ' بصمة\n• ' + r.reqs + ' طلب تصريح (محسوم)\nكلهم قبل ' + r.cutoff + '.\n\nتكمل؟')) { msg('arcMsg', ''); return; }
+    b.disabled = true; msg('arcMsg', 'جاري الأرشفة…', true);
+    return api({ action: 'admin_archive', run: true }).then(function(x){
+      b.disabled = false;
+      if (!x.ok) { msg('arcMsg', x.error); return; }
+      msg('arcMsg', 'اتأرشف ✔ ' + x.log + ' بصمة و' + x.reqs + ' طلب (قبل ' + x.cutoff + ')', true);
+      load(); loadPunches(); loadReqs(); loadSites();
+    });
+  }).catch(function(){ b.disabled = false; msg('arcMsg', 'مفيش نت — جرّب تاني'); });
 }
 
 (function(){ K = getK(); if (K) enter(); })();
