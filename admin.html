@@ -399,7 +399,9 @@ function renderSites(){
   if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="7" class="muted">لسه مفيش مواقع</td></tr>'; return; }
   var appr = workers.filter(function(w){ return w.approver && w.active; });
   $('sites').innerHTML = sites.map(function(s, i){
-    return '<tr class="' + (s.active ? '' : 'stopped') + '"><td class="nw"><b>' + esc(s.name) + '</b></td><td class="nw">' + esc(s.radius) + ' م</td>' +
+    return '<tr class="' + (s.active ? '' : 'stopped') + '"><td class="nw"><b>' + esc(s.name) + '</b></td><td class="nw"><input class="pct" id="rad' + i + '" type="number" min="10" max="5000" step="5" value="' + esc(s.radius) + '"' +
+        ' oninput="$(\'svr' + i + '\').classList.remove(\'hide\')" onkeydown="if(event.key===\'Enter\')saveRadius(' + i + ')"> م ' +
+        '<button class="btn pri sm hide" id="svr' + i + '" onclick="saveRadius(' + i + ')">💾 حفظ</button></td>' +
       '<td class="nw"><input class="pct" id="pct' + i + '" type="number" min="0" max="200" step="0.5" value="' + esc(s.allowance || 0) + '"' +
         ' oninput="$(\'sv' + i + '\').classList.remove(\'hide\')" onkeydown="if(event.key===\'Enter\')saveAllow(' + i + ')"> % ' +
         '<button class="btn pri sm hide" id="sv' + i + '" onclick="saveAllow(' + i + ')">💾 حفظ</button></td>' +
@@ -414,6 +416,19 @@ function renderSites(){
         '<button class="btn sec sm" onclick="delSite(' + i + ')" title="للمواقع اللي اتسجلت بالغلط بس">🗑️ حذف</button>' +
       '</div></td></tr>';
   }).join('');
+}
+function saveRadius(i){
+  var s = sites[i], n = Number($('rad' + i).value);
+  if (!isFinite(n) || n < 10 || n > 5000) { msg('sitesMsg', 'نصف القطر لازم يكون من 10 لـ 5000 متر'); return; }
+  $('svr' + i).disabled = true; msg('sitesMsg', 'جاري الحفظ وإعادة حساب البصمات…', true);
+  api({ action: 'admin_site_radius', name: s.name, radius: n }).then(function(r){
+    $('svr' + i).disabled = false;
+    if (!r.ok) { msg('sitesMsg', r.error); return; }
+    s.radius = r.radius; $('svr' + i).classList.add('hide');
+    msg('sitesMsg', 'نصف قطر «' + s.name + '» بقى ' + r.radius + ' م ✔ — واتعاد حساب ' + r.updated + ' بصمة', true);
+    setTimeout(function(){ msg('sitesMsg', ''); }, 4000);
+    loadSites(); loadPunches();
+  }).catch(function(){ $('svr' + i).disabled = false; msg('sitesMsg', 'مفيش نت — جرّب تاني'); });
 }
 function saveAllow(i){
   var s = sites[i], v = $('pct' + i).value.trim();
