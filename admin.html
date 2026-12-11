@@ -70,6 +70,7 @@
   .yes { background: #1f9d55; color: #fff; } .no { background: #d64545; color: #fff; }
   .rcard h2 .n { background: #d64545; color: #fff; border-radius: 20px; padding: 0 10px; font-size: 14px; }
   input.chk { min-width: 0; width: 20px; height: 20px; cursor: pointer; }
+  .pill.rest { background: #e6f0fb; color: #1f4f86; }
   /* شريط تمرير للجداول الطويلة + زرار التحديث بيلف */
   .scrollbox { max-height: 380px; overflow: auto; border: 1px solid #eef1f5; border-radius: 10px; }
   .scrollbox thead th { position: sticky; top: 0; background: #fff; z-index: 1; box-shadow: 0 1px 0 #eef1f5; }
@@ -103,7 +104,7 @@
       <h2 style="margin:0">📋 طلبات التصاريح <span class="n hide" id="reqN"></span></h2>
       <button class="btn sec" onclick="refresh(this, loadReqs)">🔄 تحديث</button>
     </div>
-    <div class="muted" style="margin-bottom:10px">المواعيد: حضور 8:00–9:03، انصراف 4:45–8:00 م، الجمعة إجازة. بره كده البصمة بتبقى طلب لحد ما مسؤول (✔ في عمود «مسؤول تصاريح» تحت) أو المتحكم يقرر. الطلب بيروح لمسؤول الموقع اللي العامل بصم فيه (بتختاره من جدول المواقع تحت)، وبره المواقع أو موقع من غير مسؤول ← للمتحكم بس. الموافقة بتتسجل بوقت الطلب. الرفض: حضور بدري ← 8:00، تأخير ← بوقته + «تأخير مرفوض»، سهر بعد 8 م ← 8:00 م، انصراف بدري أو جمعة ← مبيتسجلش. اسمك (المتحكم) بيتاخد من خانة «اسمك» في جزء البصمات.</div>
+    <div class="muted" style="margin-bottom:10px">المواعيد: حضور 8:00–9:03، انصراف 4:45–8:00 م، الجمعة إجازة. طلبات «🌴 راحة» بتيجي للمتحكم بس، والموافقة بتسجل يوم راحة في السجل لكل يوم. بره كده البصمة بتبقى طلب لحد ما مسؤول (✔ في عمود «مسؤول تصاريح» تحت) أو المتحكم يقرر. الطلب بيروح لمسؤول الموقع اللي العامل بصم فيه (بتختاره من جدول المواقع تحت)، وبره المواقع أو موقع من غير مسؤول ← للمتحكم بس. الموافقة بتتسجل بوقت الطلب. الرفض: حضور بدري ← 8:00، تأخير ← بوقته + «تأخير مرفوض»، سهر بعد 8 م ← 8:00 م، انصراف بدري أو جمعة ← مبيتسجلش. اسمك (المتحكم) بيتاخد من خانة «اسمك» في جزء البصمات.</div>
     <div class="msg" id="reqMsg"></div>
     <div class="tw scrollbox"><table>
       <thead><tr><th>رقم</th><th>الوقت</th><th>العامل</th><th>الطلب</th><th>السبب</th><th>المكان</th><th>القرار</th></tr></thead>
@@ -519,7 +520,9 @@ function renderPunches(){
   $('punches').innerHTML = punches.map(function(p, i){
     var cx = p.status === 'ملغي', cr = p.status === 'إلغاء';
     var manual = String(p.notes).split('، ').indexOf('يدوي') >= 0;
+    var rest = p.type === 'REST';
     var type = cr ? '🚫 إلغاء رقم ' + esc(p.ref)
+             : rest ? '<span class="pill rest">🌴 راحة</span>'
              : '<span class="pill ' + (p.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span>' + (manual ? ' <span class="pill man">يدوي</span>' : '');
     var where = '';
     if (!cr) {
@@ -530,7 +533,7 @@ function renderPunches(){
     }
     var notes = cr ? '' : esc(String(p.notes).split('، ').filter(function(x){ return x && x !== 'يدوي'; }).join('، '));
     var acts = (cx || cr) ? (cx ? '<span class="muted">ملغية</span>' : '')
-             : '<div class="acts"><button class="btn sec sm" onclick="openForm(' + i + ')">✏️ تعديل</button>' +
+             : '<div class="acts">' + (rest ? '' : '<button class="btn sec sm" onclick="openForm(' + i + ')">✏️ تعديل</button>') +
                '<button class="btn sec sm" onclick="cancelP(' + i + ')">🚫 إلغاء</button></div>';
     return '<tr class="' + (cx ? 'cx' : cr ? 'cxrow' : '') + '"><td class="nw">' + esc(p.id) + '</td>' +
       '<td class="nw">' + esc(p.time) + '</td><td class="nw">' + esc(p.name) + ' <span class="muted">(' + esc(p.code) + ')</span></td>' +
@@ -617,23 +620,33 @@ function renderReqs(){
         ' <button class="btn sec sm" onclick="reqHide(' + i + ')" title="يشيله من الشاشة بس — بيفضل في الشيت">✖ إخفاء</button>';
     return '<tr' + (q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
       '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
-      '<td class="nw"><span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>' +
+      '<td class="nw">' + (q.type === 'REST'
+          ? '<span class="pill rest">🌴 راحة</span> <span class="kind">' + esc(restRange(q)) + '</span>'
+          : '<span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>') +
+        (q.proxy ? '<div class="muted" style="margin-top:4px">بصمة بواسطة ' + esc(nameOf(q.proxy)) + '</div>' : '') +
         (q.status === 'مستني' ? '<div class="muted" style="margin-top:4px">رايح لـ: ' + (q.to ? esc(q.to.name) : 'المتحكم بس') + '</div>' : '') + '</td>' +
       '<td><span class="why">' + esc(q.reason) + '</span></td><td>' + where + '</td><td>' + dec + '</td></tr>';
   }).join('');
 }
+function restRange(q){
+  var dm = function(y){ return y ? y.slice(8, 10) + '/' + y.slice(5, 7) : ''; };
+  var n = q.from && q.to_day ? Math.round((new Date(q.to_day) - new Date(q.from)) / 86400000) + 1 : 1;
+  return (q.from === q.to_day ? dm(q.from) : 'من ' + dm(q.from) + ' لـ ' + dm(q.to_day)) + ' (' + n + ' يوم)';
+}
+function nameOf(code){ var w = workers.find(function(x){ return x.code === code; }); return w ? w.name : code; }
 function decideA(i, d){
   var q = reqs[i];
   var by = needBy('reqMsg'); if (!by) return;
   var note = '';
   if (d === 'reject') {
     var hint = q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل';
+    if (q.type === 'REST') hint = 'أيام الراحة مش هتتسجل';
     note = prompt('رفض طلب ' + q.name + ' (' + q.kind + ') — ' + hint + '\nسبب الرفض (اختياري):', '');
     if (note === null) return;
   }
   api({ action: 'admin_req_decide', by: by, id: q.id, decision: d, note: note }).then(function(r){
     if (!r.ok) { msg('reqMsg', r.error); loadReqs(); return; }
-    msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — اتسجل الساعة ' + r.recorded : ' — متسجلش'), true);
+    msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — اتسجل ' + (q.type === 'REST' ? '' : 'الساعة ') + r.recorded : ' — متسجلش'), true);
     loadReqs(); loadPunches(); load();
   }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
 }
