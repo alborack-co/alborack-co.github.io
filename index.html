@@ -46,6 +46,11 @@
   .install { background: #12365a; color: #fff; border: 0; border-radius: 16px; padding: 18px; font-size: 20px;
              font-family: inherit; width: 100%; font-weight: bold; }
   .help { font-size: 16px; line-height: 1.9; text-align: right; }
+  .placeIn { width: 100%; font-family: inherit; font-size: 20px; padding: 14px; border: 2px solid #d64545;
+             border-radius: 14px; margin-top: 12px; resize: none; text-align: right; }
+  .placeIn:focus { outline: none; border-color: #12365a; }
+  .go { background: #12365a; color: #fff; border: 0; border-radius: 14px; padding: 16px; font-size: 22px;
+        font-family: inherit; width: 100%; font-weight: bold; margin-top: 12px; }
   .hide { display: none !important; }
 </style>
 </head>
@@ -95,6 +100,17 @@
     <button class="link" onclick="home()">إلغاء</button>
   </div>
 
+  <!-- بره أي موقع متسجل: العامل يكتب هو فين -->
+  <div id="place" class="card hide">
+    <div class="huge err">📍</div>
+    <div class="big err">انت مش في موقع متسجل</div>
+    <div class="last">اكتب انت فين دلوقتي علشان <span id="placeType"></span> يتسجل</div>
+    <textarea class="placeIn" id="placeIn" rows="2" maxlength="200" placeholder="مثلاً: مخزن العبور — أو عند عميل في مدينة نصر"></textarea>
+    <div class="err hide" id="placeErr" style="margin-top:8px">اكتب المكان (3 حروف على الأقل)</div>
+    <button class="go" id="placeGo" onclick="sendPlace()">سجّل</button>
+    <button class="link" onclick="home()">إلغاء</button>
+  </div>
+
   <div id="bad" class="card hide">
     <div class="huge err">✖</div>
     <div class="big err" id="badT">اللينك ده مش شغال</div>
@@ -110,10 +126,11 @@
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbz8WdHEri76uheF2KlxEf6TmMndfjgIuZB4XXRYYueluY34hw1IE5BZw_l3OBL6cE_RYw/exec';
 var KEY = 'alb_token';
-var token = null, boot = null, pending = null, deferredPrompt = null;
+var token = null, boot = null, pending = null, deferredPrompt = null, lastCoords = null;
 
 function $(i){ return document.getElementById(i); }
-function show(id){ ['pick','busy','res','noloc','bad','load'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); }); }
+function escH(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function show(id){ ['pick','busy','res','noloc','place','bad','load'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); }); }
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
 function tick(){
@@ -167,21 +184,42 @@ function go(type){
 
 function noLoc(why){ $('nolocWhy').textContent = why; beep(false); show('noloc'); }
 
-function send(type, c){
+function send(type, c, place){
+  pending = type;
+  lastCoords = c ? { latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy } : null;
   $('busyT').textContent = 'جاري التسجيل…';
   show('busy');
   api({ action: 'punch', t: token, type: type,
-        lat: c ? c.latitude : null, lng: c ? c.longitude : null, acc: c ? c.accuracy : null, dev: deviceId() })
+        lat: c ? c.latitude : null, lng: c ? c.longitude : null, acc: c ? c.accuracy : null, dev: deviceId(),
+        place: place || '' })
   .then(done).catch(function(){ result(false, 'ما اتسجلش!', 'مفيش نت أو النت ضعيف — جرّب تاني', ''); });
 }
 
+/* ---- بره أي موقع متسجل: نسأل العامل هو فين ونبعت تاني بنفس المكان ---- */
+function askPlace(r){
+  $('placeType').textContent = pending === 'IN' ? 'الحضور' : 'الانصراف';
+  $('placeErr').classList.add('hide');
+  if (r && r.msg && $('placeIn').value.trim()) { $('placeErr').textContent = r.msg; $('placeErr').classList.remove('hide'); }
+  beep(false);
+  show('place');
+  setTimeout(function(){ try { $('placeIn').focus(); } catch (e) {} }, 100);
+}
+function sendPlace(){
+  var p = $('placeIn').value.trim().replace(/\s+/g, ' ');
+  if (p.length < 3) { $('placeErr').textContent = 'اكتب المكان (3 حروف على الأقل)'; $('placeErr').classList.remove('hide'); $('placeIn').focus(); return; }
+  send(pending, lastCoords, p);
+}
+
 function done(r){
+  if (r && r.need_place) { askPlace(r); return; }
   if (!r || !r.ok) {
     if (r && r.last) { boot.last = r.last; lastLine(); }
     result(false, 'ما اتسجلش', (r && (r.msg || r.error)) || '', ''); return;
   }
+  $('placeIn').value = '';
+  var where = r.place ? r.place : r.site;
   result(true, r.type === 'IN' ? 'تم تسجيل الحضور' : 'تم تسجيل الانصراف',
-         'الساعة ' + r.time + (r.site ? '<br>' + r.site : ''), (r.notes || []).join('، '));
+         'الساعة ' + r.time + (where ? '<br>' + escH(where) : ''), (r.notes || []).join('، '));
   boot.last = { type: r.type, time: r.time, iso: new Date().toISOString() };
   lastLine();
 }
