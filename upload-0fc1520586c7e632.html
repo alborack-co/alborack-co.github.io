@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>المتحكم — حضور البراق</title>
+<link rel="icon" href="upload-75a5cf0155e1d7ae.png">
+<link rel="manifest" href="ctl.webmanifest">
+<link rel="apple-touch-icon" href="upload-239a46645a47839f.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="متحكم البراق">
+<meta name="theme-color" content="#12365a">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: #f3f5f8; color: #1d2430; font-size: 15px; }
+  header { background: #12365a; color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
+  header img { width: 38px; height: 38px; border-radius: 8px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  header button { background: transparent; color: #fff; border: 1px solid #ffffff66; border-radius: 8px; padding: 6px 12px; font-family: inherit; cursor: pointer; }
+  .wrap { max-width: 1400px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  h2 { font-size: 17px; margin: 0 0 14px; color: #12365a; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5b6575; }
+  input { font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c7ced8; border-radius: 10px; min-width: 240px; }
+  input:focus { outline: 2px solid #12365a33; border-color: #12365a; }
+  .btn { font-family: inherit; font-size: 15px; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; font-weight: bold; }
+  .pri { background: #12365a; color: #fff; }
+  .wa { background: #1f9d55; color: #fff; text-decoration: none; display: inline-block; }
+  .sec { background: #eef1f5; color: #12365a; }
+  .sm { padding: 6px 10px; font-size: 13px; font-weight: normal; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; display: none; }
+  .msg.err { display: block; background: #fdecec; color: #b42318; }
+  .msg.ok { display: block; background: #e7f6ee; color: #146c3c; }
+  .result { margin-top: 16px; padding: 16px; border: 2px dashed #1f9d55; border-radius: 12px; display: none; }
+  .result .lk { direction: ltr; text-align: left; font-family: monospace; background: #f6f8fa; padding: 8px; border-radius: 8px; margin: 10px 0; word-break: break-all; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid #eef1f5; vertical-align: middle; }
+  th { font-size: 13px; color: #5b6575; font-weight: normal; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; }
+  .in { background: #e7f6ee; color: #146c3c; } .out { background: #fdecec; color: #b42318; } .off { background: #eef1f5; color: #6b7280; }
+  tr.stopped td { color: #9aa3af; }
+  .acts { display: flex; gap: 6px; flex-wrap: nowrap; }
+  .tw { overflow-x: auto; }
+  td.nw { white-space: nowrap; }
+  .sm { white-space: nowrap; }
+  .muted { color: #9aa3af; font-size: 13px; }
+  .hide { display: none !important; }
+  #login { max-width: 420px; margin: 60px auto; }
+  .search { min-width: 200px; }
+  input.code { min-width: 0; width: 130px; direction: ltr; text-align: right; }
+  input.pct { min-width: 0; width: 80px; padding: 6px 8px; font-size: 15px; direction: ltr; text-align: center; }
+  .wplace { color: #9b1c1c; }
+  /* المرحلة 2: تعديل البصمات */
+  select { font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c7ced8; border-radius: 10px; background: #fff; min-width: 180px; }
+  .pcard input { min-width: 0; }
+  .pform { background: #f6f8fa; border: 1px solid #dfe5ec; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  .pform .ttl { font-weight: bold; color: #12365a; margin-bottom: 10px; }
+  .seg { display: flex; border-radius: 10px; overflow: hidden; border: 1px solid #c7ced8; }
+  .seg button { font-family: inherit; font-size: 16px; border: 0; padding: 10px 18px; background: #fff; color: #5b6575; cursor: pointer; }
+  .seg button.on.i { background: #1f9d55; color: #fff; font-weight: bold; }
+  .seg button.on.o { background: #d64545; color: #fff; font-weight: bold; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { font-family: inherit; font-size: 13px; border: 1px solid #c7ced8; background: #fff; border-radius: 20px; padding: 4px 12px; cursor: pointer; color: #12365a; }
+  tr.cx td { color: #9aa3af; text-decoration: line-through; }
+  tr.cx td.acts2, tr.cx td .rv { text-decoration: none; }
+  tr.cxrow td { color: #6b7280; font-style: italic; background: #f6f8fa; }
+  .rv { font-size: 12px; color: #6b7280; margin-top: 3px; }
+  .man { background: #fff4e5; color: #9a5b00; }
+  /* المرحلة 3: التصاريح */
+  .kind { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; background: #fff4e5; color: #9a5b00; }
+  .why { background: #f6f8fa; border-radius: 8px; padding: 4px 8px; }
+  .yes { background: #1f9d55; color: #fff; } .no { background: #d64545; color: #fff; }
+  .rcard h2 .n { background: #d64545; color: #fff; border-radius: 20px; padding: 0 10px; font-size: 14px; }
+  input.chk { min-width: 0; width: 20px; height: 20px; cursor: pointer; }
+  .pill.rest { background: #e6f0fb; color: #1f4f86; }
+  /* شريط تمرير للجداول الطويلة + زرار التحديث بيلف */
+  .scrollbox { max-height: 380px; overflow: auto; border: 1px solid #eef1f5; border-radius: 10px; }
+  .scrollbox thead th { position: sticky; top: 0; background: #fff; z-index: 1; box-shadow: 0 1px 0 #eef1f5; }
+  .spinning { display: inline-block; animation: rot .8s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .btn.done { background: #e7f6ee; color: #146c3c; }
+  /* المرحلة 6 */
+  .banner { background: #12365a; color: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; line-height: 1.8; font-size: 16px; text-align: center; }
+  .banner img { width: 64px; height: 64px; border-radius: 12px; background: #fff; display: block; margin: 0 auto 8px; }
+  th.srt { cursor: pointer; user-select: none; white-space: nowrap; }
+  th.srt:hover { color: #12365a; }
+  th.srt .ar { font-size: 11px; color: #c7ced8; margin-right: 3px; }
+  th.srt .ar.on { color: #12365a; }
+  tr.restday td { background: #fff8d6; }
+  .wd { color: #6b7280; font-size: 12px; }
+  @keyframes shk { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+  .shk { animation: shk .35s ease; }
+  input.num { min-width: 0; width: 110px; direction: ltr; text-align: center; }
+  .numhint { font-size: 12px; color: #146c3c; min-height: 16px; }
+  .numhint.bad { color: #b42318; }
+  /* المرحلة 7: الحسابات */
+  #who { font-size: 14px; opacity: .9; }
+  .lnk { background: none; border: 0; color: #12365a; text-decoration: underline; cursor: pointer; font-family: inherit; font-size: 14px; padding: 4px 0; }
+  .auth label { margin-top: 10px; }
+  .auth input { width: 100%; min-width: 0; }
+  .danger { background: #d64545; color: #fff; }
+  .rvk { max-width: 460px; margin: 60px auto; text-align: center; }
+  .rvk .big { font-size: 22px; color: #b42318; font-weight: bold; margin: 12px 0; }
+  .opt { display: flex; gap: 8px; align-items: center; flex-direction: row; font-size: 15px; color: #1d2430; margin: 4px 0; }
+  .opt input { min-width: 0; width: auto; }
+  #installBtn { margin-top: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="upload-41a549e2d55fbdb0.png" alt="">
+  <h1>شاشة المتحكم — حضور البراق</h1>
+  <span id="who" class="hide"></span>
+  <button id="chpwBtn" class="hide" onclick="openChpw()">🔑 تغيير كلمة السر</button>
+  <button id="logout" class="hide" onclick="logout()">خروج</button>
+</header>
+
+<!-- الدخول -->
+<div id="login" class="card">
+  <div class="banner"><img src="upload-41a549e2d55fbdb0.png" alt="">هذه صفحة المتحكم في نظام الحضور والانصراف لشركة البراق للمقاولات الكهروميكانيكية</div>
+  <!-- الدخول -->
+  <form id="fLogin" class="auth" onsubmit="login(); return false;" autocomplete="on">
+    <h2>دخول المتحكم</h2>
+    <label>اسم المستخدم<input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="مثلاً: shehab"></label>
+    <label>كلمة السر<input type="password" id="pw" name="password" autocomplete="current-password" dir="ltr"></label>
+    <label class="opt"><input type="checkbox" id="remember" checked> افتكرني على الجهاز ده</label>
+    <div style="margin-top:14px"><button class="btn pri" id="loginBtn" type="submit">دخول</button></div>
+    <div class="msg" id="loginMsg"></div>
+    <div style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap">
+      <button type="button" class="lnk" onclick="showAuth('fForgot')">نسيت كلمة السر؟</button>
+      <button type="button" class="lnk" onclick="showAuth('fJoin')">طلب انضمام كمتحكم جديد</button>
+    </div>
+    <div class="muted" style="margin-top:10px">على الموبايل: بعد أول دخول الموبايل هيعرض يحفظ اسم المستخدم وكلمة السر، ومرة بعد كده يملاهم ببصمة صباعك أو قفل الشاشة.</div>
+    <button type="button" class="btn sec hide" id="installBtn" onclick="installApp()">📲 ثبّت أيقونة المتحكم على الموبايل</button>
+  </form>
+  <!-- طلب انضمام -->
+  <form id="fJoin" class="auth hide" onsubmit="join(); return false;" autocomplete="on">
+    <h2>طلب انضمام كمتحكم جديد</h2>
+    <div class="muted">الطلب بيروح لإيميل الشركة، وأول ما صاحبه يوافق تقدر تدخل باسم المستخدم وكلمة السر دول.</div>
+    <label>رقم موبايلك (اسمك بيتجاب من قايمة الموظفين بيه)<input id="jPhone" name="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+    <label id="jNameL" class="hide">اسمك كامل (رقمك مش في قايمة الموظفين)<input id="jName" name="name" autocomplete="name"></label>
+    <label>اسم المستخدم (بالإنجليزي، من غير مسافات)<input id="jU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="مثلاً: ahmed.ali"></label>
+    <label>كلمة السر (6 على الأقل)<input type="password" id="jP" name="new-password" autocomplete="new-password" dir="ltr"></label>
+    <label>اكتب كلمة السر تاني<input type="password" id="jP2" autocomplete="new-password" dir="ltr"></label>
+    <div style="margin-top:14px"><button class="btn pri" id="jBtn" type="submit">ابعت الطلب</button></div>
+    <div class="msg" id="jMsg"></div>
+    <div style="margin-top:12px"><button type="button" class="lnk" onclick="showAuth('fLogin')">↩ رجوع للدخول</button></div>
+  </form>
+  <!-- نسيت كلمة السر -->
+  <form id="fForgot" class="auth hide" onsubmit="forgot(); return false;" autocomplete="on">
+    <h2>نسيت كلمة السر</h2>
+    <div class="muted">اكتب اسم المستخدم وكلمة سر جديدة. الطلب بيروح لإيميل الشركة، وأول ما يوافق تدخل بالجديدة. لو نسيت اسم المستخدم، صاحب إيميل الشركة يقدر يقولهولك من صفحة إدارة المتحكمين.</div>
+    <label>اسم المستخدم<input id="fu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr"></label>
+    <label>كلمة السر الجديدة (6 على الأقل)<input type="password" id="fP" name="new-password" autocomplete="new-password" dir="ltr"></label>
+    <label>اكتبها تاني<input type="password" id="fP2" autocomplete="new-password" dir="ltr"></label>
+    <div style="margin-top:14px"><button class="btn pri" id="fBtn" type="submit">ابعت الطلب</button></div>
+    <div class="msg" id="fMsg"></div>
+    <div style="margin-top:12px"><button type="button" class="lnk" onclick="showAuth('fLogin')">↩ رجوع للدخول</button></div>
+  </form>
+</div>
+
+<!-- اتلغت الصلاحية -->
+<div id="revoked" class="card rvk hide">
+  <img src="upload-41a549e2d55fbdb0.png" alt="" style="width:72px;height:72px;border-radius:14px">
+  <div class="big">تم إلغاء صلاحيتك</div>
+  <div class="muted">الحساب ده اتوقف من صاحب إيميل الشركة، فمينفعش تفتح شاشة المتحكم. تقدر تمسح الأيقونة من موبايلك.</div>
+  <div style="margin-top:16px"><button class="btn sec" onclick="backToLogin()">دخول بحساب تاني</button></div>
+</div>
+
+<!-- تغيير كلمة السر -->
+<div id="chpw" class="card hide" style="max-width:420px;margin:30px auto">
+  <form class="auth" onsubmit="chpw(); return false;">
+    <h2>🔑 تغيير كلمة السر</h2>
+    <input type="text" id="cU" name="username" autocomplete="username" style="display:none">
+    <label>كلمة السر الحالية<input type="password" id="cOld" autocomplete="current-password" dir="ltr"></label>
+    <label>كلمة السر الجديدة (6 على الأقل)<input type="password" id="cNew" autocomplete="new-password" dir="ltr"></label>
+    <label>اكتبها تاني<input type="password" id="cNew2" autocomplete="new-password" dir="ltr"></label>
+    <div style="margin-top:14px;display:flex;gap:10px"><button class="btn pri" type="submit">حفظ</button><button type="button" class="btn sec" onclick="closeChpw()">إلغاء</button></div>
+    <div class="msg" id="cMsg"></div>
+  </form>
+</div>
+
+<div id="app" class="wrap hide">
+  <!-- طلبات التصاريح (المرحلة 3) -->
+  <div class="card rcard">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">📋 طلبات التصاريح <span class="n hide" id="reqN"></span></h2>
+      <button class="btn sec" onclick="refresh(this, loadReqs)">🔄 تحديث</button>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <label>📱 موبايل المتحكم (الموظفين بيبعتوله تنبيه واتساب بطلباتهم)<input id="ctlPhone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right;min-width:200px" onkeydown="if(event.key==='Enter')saveCtlPhone()"></label>
+      <button class="btn sec" onclick="saveCtlPhone()">💾 حفظ</button>
+    </div>
+    <div class="muted" style="margin-bottom:10px">المواعيد: حضور 8:00–9:03، انصراف 4:45–8:00 م، الجمعة إجازة (حضور الجمعة محتاج تصريح، وانصرافها مش محتاج إلا بعد 8 م، وشغل يوم الراحة بيتلوّن أصفر في السجل). البصمة من مكان مش متسجل بتبقى طلب للمتحكم. الطلب المستني مبيوقفش الموظف — يقدر يبصم انصراف عادي والتصريح يتعمل في أي وقت. طلبات «🌴 راحة» بتيجي للمتحكم بس، والموافقة بتسجل يوم راحة في السجل لكل يوم. بره كده البصمة بتبقى طلب لحد ما مسؤول (✔ في عمود «مسؤول تصاريح» تحت) أو المتحكم يقرر. الطلب بيروح لمسؤول الموقع اللي الموظف بصم فيه (بتختاره من جدول المواقع تحت)، وبره المواقع أو موقع من غير مسؤول ← للمتحكم بس. الموافقة بتتسجل بوقت الطلب. الرفض: حضور بدري ← 8:00، تأخير ← بوقته + «تأخير مرفوض»، سهر بعد 8 م ← 8:00 م، انصراف بدري أو جمعة ← مبيتسجلش. اسمك بيتسجل مع أي قرار أوتوماتيك من حسابك.</div>
+    <div class="msg" id="reqMsg"></div>
+    <div class="tw scrollbox"><table>
+      <thead><tr><th class="srt" onclick="sortBy('reqs','id')">رقم<span class="ar" data-t="reqs" data-k="id">⇅</span></th><th class="srt" onclick="sortBy('reqs','time')">الوقت<span class="ar" data-t="reqs" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('reqs','who')">الموظف<span class="ar" data-t="reqs" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('reqs','kind')">الطلب<span class="ar" data-t="reqs" data-k="kind">⇅</span></th><th class="srt" onclick="sortBy('reqs','why')">السبب<span class="ar" data-t="reqs" data-k="why">⇅</span></th><th class="srt" onclick="sortBy('reqs','place')">المكان<span class="ar" data-t="reqs" data-k="place">⇅</span></th><th class="srt" onclick="sortBy('reqs','st')">القرار<span class="ar" data-t="reqs" data-k="st">⇅</span></th></tr></thead>
+      <tbody id="reqs"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <!-- إضافة موظف -->
+  <div class="card">
+    <h2>➕ إضافة موظف جديد</h2>
+    <div class="row">
+      <label>اسم الموظف (ثلاثي)<input id="name" placeholder="مثلاً: محمد أحمد علي"></label>
+      <label>رقم الموبايل (واتساب) — اختياري<input id="phone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right"></label>
+      <label>الكود — اختياري<input id="code" class="code" placeholder="تلقائي"></label>
+      <button class="btn pri" id="addBtn" onclick="addWorker()">إضافة وعمل اللينك</button>
+    </div>
+    <div class="muted" style="margin-top:8px">سيب الكود فاضي والبرنامج يدي الكود اللي بعده. لو فيه كود فاضي في النص (موظف اتمسح)، اكتبه هنا، مثلاً E-004 أو 4.</div>
+    <div class="msg" id="addMsg"></div>
+    <div class="result" id="result">
+      <div><b id="rName"></b> — كود <b id="rCode"></b></div>
+      <div class="lk" id="rLink"></div>
+      <div class="acts">
+        <a class="btn wa" id="rWa" target="_blank" rel="noopener">📲 ابعت على واتساب</a>
+        <button class="btn sec" onclick="copyMsg(current)">📋 نسخ الرسالة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- قائمة الموظفين -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">👥 الموظفين المسجلين (<span id="count">0</span>)</h2>
+      <div class="row">
+        <input class="search" id="q" placeholder="🔍 بحث بالاسم أو الكود" oninput="render()">
+        <button class="btn sec" onclick="refresh(this, load)">🔄 تحديث</button>
+      </div>
+    </div>
+    <div class="msg" id="listMsg"></div>
+    <div class="tw"><table>
+      <thead><tr><th class="srt" onclick="sortBy('workers','code')">الكود<span class="ar" data-t="workers" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('workers','name')">الاسم<span class="ar" data-t="workers" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('workers','phone')">الموبايل<span class="ar" data-t="workers" data-k="phone">⇅</span></th><th class="srt" onclick="sortBy('workers','last')">آخر تسجيل<span class="ar" data-t="workers" data-k="last">⇅</span></th><th class="srt" onclick="sortBy('workers','st')">الحالة<span class="ar" data-t="workers" data-k="st">⇅</span></th><th class="srt" onclick="sortBy('workers','appr')">مسؤول تصاريح<span class="ar" data-t="workers" data-k="appr">⇅</span></th><th>إجراءات</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <!-- البصمات: مراجعة وتعديل يدوي (المرحلة 2) -->
+  <div class="card pcard">
+    <h2>✍️ البصمات — مراجعة وتعديل يدوي</h2>
+    <div class="row">
+      <label>الموظف<select id="pWorker" onchange="loadPunches()"><option value="">كل الموظفين</option></select></label>
+      <label>من يوم<input type="date" id="pFrom" onchange="loadPunches()"></label>
+      <label>لحد يوم<input type="date" id="pTo" onchange="loadPunches()"></label>
+      <button class="btn sec" onclick="refresh(this, loadPunches)">🔄 تحديث</button>
+      <button class="btn pri" onclick="openForm()">➕ بصمة يدوي</button>
+    </div>
+    <div class="muted" style="margin-top:8px">البصمة عمرها ما بتتمسح: «🚫 إلغاء» بيشطبها، و«✏️ تعديل» بيشطبها ويضيف واحدة صح. كل تعديل بيتسجل باسمك (من حسابك) والوقت والسبب.</div>
+    <div class="msg" id="punchMsg"></div>
+
+    <div id="pForm" class="pform hide">
+      <div class="ttl" id="pfTitle">➕ بصمة يدوي</div>
+      <div class="row">
+        <label>رقم الموظف<input id="fNum" class="num" inputmode="numeric" placeholder="مثلاً 5" oninput="findNum()" onkeydown="if(event.key==='Enter')findNum(true)"><span class="numhint" id="fNumHint"></span></label>
+        <label>الموظف<select id="fWorker" onchange="syncNum()"></select></label>
+        <label>النوع<div class="seg"><button type="button" id="fIN" onclick="setType('IN')">حضور</button><button type="button" id="fOUT" onclick="setType('OUT')">انصراف</button></div></label>
+        <label>التاريخ<input type="date" id="fDate"></label>
+        <label>الساعة<input type="time" id="fTime"></label>
+        <label>الموقع (للعلاوة)<select id="fSite"><option value="">من غير موقع — علاوة 0</option></select></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label style="flex:1">السبب<input id="fReason" placeholder="اكتب السبب أو اختار من تحت" style="width:100%" onkeydown="if(event.key==='Enter')savePunch()"></label>
+      </div>
+      <div class="chips">
+        <button type="button" class="chip" onclick="chip(this)">نسي يبصم</button>
+        <button type="button" class="chip" onclick="chip(this)">الموبايل عطلان أو فاصل شحن</button>
+        <button type="button" class="chip" onclick="chip(this)">مفيش نت في الموقع</button>
+        <button type="button" class="chip" onclick="chip(this)">مأمورية</button>
+        <button type="button" class="chip" onclick="chip(this)">بصم بوقت غلط</button>
+        <button type="button" class="chip" onclick="chip(this)">بصم حضور بدل انصراف</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri" id="fSave" onclick="savePunch()">💾 حفظ</button>
+        <button class="btn sec" onclick="closeForm()">إلغاء</button>
+      </div>
+    </div>
+
+    <div class="tw scrollbox"><table>
+      <thead><tr><th class="srt" onclick="sortBy('punches','id')">رقم<span class="ar" data-t="punches" data-k="id">⇅</span></th><th class="srt" onclick="sortBy('punches','time')">الوقت<span class="ar" data-t="punches" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('punches','who')">الموظف<span class="ar" data-t="punches" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('punches','type')">النوع<span class="ar" data-t="punches" data-k="type">⇅</span></th><th class="srt" onclick="sortBy('punches','place')">المكان<span class="ar" data-t="punches" data-k="place">⇅</span></th><th class="srt" onclick="sortBy('punches','notes')">ملاحظات / مراجعة<span class="ar" data-t="punches" data-k="notes">⇅</span></th><th></th></tr></thead>
+      <tbody id="punches"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <!-- أماكن جديدة -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">📍 أماكن جديدة (بصمات مش جنب أي موقع متسجل)</h2>
+      <button class="btn sec" onclick="refresh(this, loadSites)">🔄 تحديث</button>
+    </div>
+    <div class="muted" style="margin-bottom:10px">اختار بصمة اتعملت من موقع شغل حقيقي (يُفضّل من المشرف) ودوس «اعتبره موقع». أي حد يبصم جنبه بعد كده هيتعرف لوحده. «📌 ضمه لموقع» بيسجل البصمة دي على موقع متسجل (بعلاوته) — البصمة الأصلية بتتشطب وبيتضاف سطر بنفس الوقت. البصمات اللي الموظف كتب مكانها من غير لوكيشن بتظهر هنا كمان.</div>
+    <div class="msg" id="siteMsg"></div>
+    <div class="tw scrollbox"><table>
+      <thead><tr><th class="srt" onclick="sortBy('unk','time')">الوقت<span class="ar" data-t="unk" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('unk','who')">الموظف<span class="ar" data-t="unk" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('unk','place')">المكان<span class="ar" data-t="unk" data-k="place">⇅</span></th><th class="srt" onclick="sortBy('unk','acc')">الدقة<span class="ar" data-t="unk" data-k="acc">⇅</span></th><th></th></tr></thead>
+      <tbody id="unk"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <!-- المواقع -->
+  <div class="card">
+    <h2>🏗️ المواقع المتسجلة (<span id="siteCount">0</span>)</h2>
+    <div class="muted" style="margin-bottom:10px">العلاوة بتتسجل مع كل بصمة وقت ما تتعمل. لو غيّرت النسبة، البصمات القديمة بتفضل بنسبتها القديمة.</div>
+    <div class="msg" id="sitesMsg"></div>
+    <table>
+      <thead><tr><th class="srt" onclick="sortBy('sites','name')">الموقع<span class="ar" data-t="sites" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('sites','radius')">نصف القطر<span class="ar" data-t="sites" data-k="radius">⇅</span></th><th class="srt" onclick="sortBy('sites','allow')">علاوة على الأجر %<span class="ar" data-t="sites" data-k="allow">⇅</span></th><th class="srt" onclick="sortBy('sites','st')">الحالة<span class="ar" data-t="sites" data-k="st">⇅</span></th><th class="srt" onclick="sortBy('sites','appr')">مصرح الموقع<span class="ar" data-t="sites" data-k="appr">⇅</span></th><th>على الخريطة</th><th></th></tr></thead>
+      <tbody id="sites"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- الأرشيف (المرحلة 4) -->
+  <div class="card">
+    <h2>🗄️ الأرشيف</h2>
+    <div class="muted">بينقل البصمات الأقدم من شهرين (62 يوم) من «السجل» لصفحة «أرشيف السجل»، والطلبات اللي اتحسمت والأقدم من شهرين لصفحة «أرشيف التصاريح» — جوه نفس الشيت. الترقيم مبيتغيرش، وERPNext بيقرا من الأرشيف كمان. البصمات اللي في الأرشيف متتعدلش من الشاشة دي.</div>
+    <div class="msg" id="arcMsg"></div>
+    <div style="margin-top:12px"><button class="btn pri" id="arcBtn" onclick="archive()">🗄️ أرشفة الأقدم من شهرين</button></div>
+  </div>
+
+  <!-- المرحلة 7: تصفير واستعادة وحسابات -->
+  <div class="card">
+    <h2>🧹 تصفير البرنامج</h2>
+    <div class="muted">مفيش حاجة بتتمسح من هنا على طول: الطلب بيروح لإيميل الشركة (alborack.it@gmail.com) وأول ما صاحبه يوافق، البرنامج بياخد نسخة كاملة في Google Drive وبعدين يمسح. حسابات المتحكمين وكلمات السر وموبايل المتحكم مبيتمسحوش.</div>
+    <div class="row" style="margin-top:12px">
+      <label>هتمسح إيه؟<select id="rsScope" onchange="rsScope()">
+        <option value="">— اختار —</option>
+        <option value="log">السجل والأرشيف والتصاريح</option>
+        <option value="sites">المواقع</option>
+        <option value="workers">الموظفين بأكوادهم</option>
+        <option value="all">كل حاجة (البرنامج كالجديد)</option>
+      </select></label>
+    </div>
+    <div id="rsNum" class="hide" style="margin-top:10px">
+      <div class="muted">ترقيم السجل بعد المسح:</div>
+      <label class="opt"><input type="radio" name="rsn" value="continue" checked> يكمل بعد آخر رقم (أأمن لما نربط ERPNext)</label>
+      <label class="opt"><input type="radio" name="rsn" value="restart"> يبدأ من 1 تاني</label>
+    </div>
+    <div id="rsNote" class="muted hide" style="margin-top:8px"></div>
+    <div style="margin-top:12px"><button class="btn danger" id="rsBtn" onclick="resetReq()">📧 ابعت طلب التصفير لإيميل الشركة</button></div>
+    <div class="msg" id="rsMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">♻️ استعادة نسخة احتياطية</h2>
+      <button class="btn sec" onclick="refresh(this, loadBackups)">🔄 عرض النسخ</button>
+    </div>
+    <div class="muted">النسخ دي بتتاخد لوحدها قبل أي تصفير أو استعادة (فولدر «نسخ احتياطية — حضور البراق» في Google Drive). الاستعادة بتحط بيانات النسخة مكان البيانات الحالية، وبتاخد نسخة من الوضع الحالي قبلها، ومحتاجة موافقة إيميل الشركة.</div>
+    <div class="tw scrollbox" style="margin-top:10px"><table>
+      <thead><tr><th>الوقت</th><th>النسخة</th><th>طلبها</th><th></th></tr></thead>
+      <tbody id="bks"><tr><td colspan="4" class="muted">دوس «عرض النسخ»</td></tr></tbody>
+    </table></div>
+    <div class="msg" id="bkMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>👥 حسابات المتحكمين</h2>
+    <div class="muted">كل متحكم بيدخل باسم مستخدم وكلمة سر خاصين بيه (من «طلب انضمام» في صفحة الدخول). صاحب إيميل الشركة بيوافق على الطلبات، ويقدر يوقف أي متحكم من صفحة إدارة المتحكمين — لينكها في كل إيميل، أو ابعته دلوقتي:</div>
+    <div style="margin-top:12px"><button class="btn sec" onclick="ownerLink(this)">📧 ابعت لينك إدارة المتحكمين لإيميل الشركة</button></div>
+    <div class="msg" id="ownMsg"></div>
+  </div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbz8WdHEri76uheF2KlxEf6TmMndfjgIuZB4XXRYYueluY34hw1IE5BZw_l3OBL6cE_RYw/exec';
+var S = null, ME = null, workers = [], current = null;
+
+function $(i){ return document.getElementById(i); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function msg(id, text, ok){ var m = $(id); m.textContent = text || ''; m.className = 'msg' + (text ? (ok ? ' ok' : ' err') : ''); }
+function getS(){ try { return sessionStorage.getItem('alb_s') || localStorage.getItem('alb_s'); } catch (e) { return null; } }
+function saveS(s, remember){ try { sessionStorage.setItem('alb_s', s); if (remember) localStorage.setItem('alb_s', s); else localStorage.removeItem('alb_s'); } catch (e) {} }
+function clearS(){ try { sessionStorage.removeItem('alb_s'); localStorage.removeItem('alb_s'); localStorage.removeItem('alb_k'); sessionStorage.removeItem('alb_k'); } catch (e) {} }
+
+function post(body){
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); });
+}
+function api(body){
+  body.s = S;
+  return post(body).then(function(r){
+    if (r && r.auth === false) { if (r.revoked) showRevoked(); else { logout(); msg('loginMsg', r.error); } }
+    return r;
+  });
+}
+
+/* ---- المرحلة 7: الحسابات ---- */
+function showAuth(id){
+  ['fLogin', 'fJoin', 'fForgot'].forEach(function(f){ $(f).classList.toggle('hide', f !== id); });
+  ['loginMsg', 'jMsg', 'fMsg'].forEach(function(m){ msg(m, ''); });
+}
+function login(){
+  var u = $('lu').value.trim(), pw = $('pw').value;
+  if (!pw) { msg('loginMsg', 'اكتب كلمة السر'); return; }
+  $('loginBtn').disabled = true; msg('loginMsg', '');
+  post({ action: 'admin_login', u: u, p: pw }).then(function(r){
+    $('loginBtn').disabled = false;
+    if (!r.ok) { if (r.revoked) { showRevoked(); return; } msg('loginMsg', r.error || 'كلمة السر غلط'); return; }
+    S = r.s; saveS(r.s, $('remember').checked); $('pw').value = '';
+    ME = { name: r.name, u: r.u || '', legacy: !!r.legacy };
+    enter();
+  }).catch(function(){ $('loginBtn').disabled = false; msg('loginMsg', 'مفيش نت'); });
+}
+function join(){
+  var b = { action: 'admin_join', u: $('jU').value.trim(), p: $('jP').value, phone: $('jPhone').value.trim(), name: $('jName').value.trim() };
+  if (b.p !== $('jP2').value) { msg('jMsg', 'كلمتين السر مش زي بعض'); return; }
+  $('jBtn').disabled = true; msg('jMsg', 'جاري الإرسال…', true);
+  post(b).then(function(r){
+    $('jBtn').disabled = false;
+    if (!r.ok) { if (r.need_name) { $('jNameL').classList.remove('hide'); $('jName').focus(); } msg('jMsg', r.error); return; }
+    msg('jMsg', 'اتبعت الطلب ✔ باسم «' + r.name + '». أول ما صاحب إيميل الشركة يوافق، ادخل باسم المستخدم ' + b.u.toLowerCase() + ' وكلمة السر دي.', true);
+    $('lu').value = b.u.toLowerCase(); $('jP').value = ''; $('jP2').value = '';
+  }).catch(function(){ $('jBtn').disabled = false; msg('jMsg', 'مفيش نت'); });
+}
+function forgot(){
+  var b = { action: 'admin_forgot', u: $('fu').value.trim(), p: $('fP').value };
+  if (b.p !== $('fP2').value) { msg('fMsg', 'كلمتين السر مش زي بعض'); return; }
+  $('fBtn').disabled = true; msg('fMsg', 'جاري الإرسال…', true);
+  post(b).then(function(r){
+    $('fBtn').disabled = false;
+    if (!r.ok) { msg('fMsg', r.error); return; }
+    msg('fMsg', 'اتبعت الطلب ✔ — أول ما صاحب إيميل الشركة يوافق، ادخل بكلمة السر الجديدة.', true);
+    $('lu').value = b.u.toLowerCase(); $('fP').value = ''; $('fP2').value = '';
+  }).catch(function(){ $('fBtn').disabled = false; msg('fMsg', 'مفيش نت'); });
+}
+function showRevoked(){
+  clearS(); S = null; ME = null;
+  ['app', 'login', 'logout', 'who', 'chpwBtn', 'chpw'].forEach(function(i){ $(i).classList.add('hide'); });
+  $('revoked').classList.remove('hide');
+}
+function backToLogin(){ $('revoked').classList.add('hide'); $('login').classList.remove('hide'); showAuth('fLogin'); }
+function openChpw(){ $('cU').value = ME && ME.u || ''; $('chpw').classList.remove('hide'); $('cOld').focus(); msg('cMsg', ''); }
+function closeChpw(){ $('chpw').classList.add('hide'); ['cOld', 'cNew', 'cNew2'].forEach(function(i){ $(i).value = ''; }); }
+function chpw(){
+  if ($('cNew').value !== $('cNew2').value) { msg('cMsg', 'كلمتين السر الجداد مش زي بعض'); return; }
+  api({ action: 'admin_chpw', old: $('cOld').value, p: $('cNew').value }).then(function(r){
+    if (!r.ok) { msg('cMsg', r.error); return; }
+    S = r.s; saveS(r.s, !!localStorage.getItem('alb_s'));
+    msg('cMsg', 'اتغيرت ✔ — الأجهزة التانية اللي كانت داخلة هتطلب الدخول تاني', true);
+    setTimeout(closeChpw, 2500);
+  }).catch(function(){ msg('cMsg', 'مفيش نت'); });
+}
+function enter(){
+  $('login').classList.add('hide'); $('revoked').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide');
+  $('who').textContent = '👤 ' + (ME ? ME.name : ''); $('who').classList.remove('hide');
+  $('chpwBtn').classList.toggle('hide', !ME || ME.legacy);
+  initPunches(); load(); loadSites(); loadPunches(); loadReqs();
+}
+function logout(){
+  clearS(); S = null; ME = null;
+  ['app', 'logout', 'who', 'chpwBtn', 'chpw'].forEach(function(i){ $(i).classList.add('hide'); });
+  $('login').classList.remove('hide'); showAuth('fLogin');
+}
+function rsScope(){
+  var v = $('rsScope').value;
+  $('rsNum').classList.toggle('hide', v !== 'log' && v !== 'all');
+  var n = { workers: 'أكواد الموظفين الجداد هتبدأ من E-001. لو السجل فاضل، فيه بصمات قديمة بنفس الأكواد لموظفين قدام.',
+            all: 'أكواد الموظفين الجداد هتبدأ من E-001.', sites: 'البصمات القديمة بتفضل باسم الموقع زي ما هي.' }[v] || '';
+  $('rsNote').textContent = n; $('rsNote').classList.toggle('hide', !n);
+}
+function resetReq(){
+  var scope = $('rsScope').value;
+  if (!scope) { msg('rsMsg', 'اختار هتمسح إيه'); return; }
+  var rn = document.querySelector('input[name="rsn"]:checked').value;
+  var txt = $('rsScope').options[$('rsScope').selectedIndex].text;
+  if (!confirm('هيتبعت طلب لإيميل الشركة لمسح: ' + txt + '. مفيش حاجة هتتمسح غير بعد موافقته. تبعت؟')) return;
+  $('rsBtn').disabled = true; msg('rsMsg', 'جاري الإرسال…', true);
+  api({ action: 'admin_reset_req', scope: scope, renumber: rn }).then(function(r){
+    $('rsBtn').disabled = false;
+    if (!r.ok) { msg('rsMsg', r.error); return; }
+    msg('rsMsg', 'اتبعت طلب التصفير لإيميل الشركة ✔ — هيتنفّذ أول ما يوافق (اللينك صالح 3 أيام). بعد الموافقة اعمل 🔄 تحديث.', true);
+  }).catch(function(){ $('rsBtn').disabled = false; msg('rsMsg', 'مفيش نت'); });
+}
+var backups = [];
+function loadBackups(){
+  return api({ action: 'admin_backups' }).then(function(r){
+    if (!r.ok) { msg('bkMsg', r.error); return; }
+    backups = r.rows || [];
+    $('bks').innerHTML = backups.length ? backups.map(function(b, i){
+      return '<tr><td class="nw">' + esc(b.when) + '</td><td>' + esc(b.kind || b.name) + '</td><td class="nw">' + esc(b.by) + '</td>' +
+        '<td class="nw"><button class="btn sec sm" onclick="restoreReq(' + i + ')">♻️ استعادة</button></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="muted">لسه مفيش نسخ احتياطية</td></tr>';
+  }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
+}
+function restoreReq(i){
+  var b = backups[i]; if (!b) return;
+  if (!confirm('هيتبعت طلب لإيميل الشركة لاستعادة نسخة ' + b.when + '. البيانات الحالية هتتشال وتتحط بيانات النسخة (وبتتاخد نسخة من الحالي قبلها). تبعت؟')) return;
+  msg('bkMsg', 'جاري الإرسال…', true);
+  api({ action: 'admin_restore_req', id: b.id }).then(function(r){
+    if (!r.ok) { msg('bkMsg', r.error); return; }
+    msg('bkMsg', 'اتبعت طلب الاستعادة لإيميل الشركة ✔ — هيتنفّذ أول ما يوافق. بعدها اعمل 🔄 تحديث.', true);
+  }).catch(function(){ msg('bkMsg', 'مفيش نت'); });
+}
+function ownerLink(btn){
+  btn.disabled = true;
+  api({ action: 'admin_owner_link' }).then(function(r){
+    btn.disabled = false;
+    msg('ownMsg', r.ok ? 'اتبعت اللينك لإيميل الشركة ✔' : r.error, r.ok);
+  }).catch(function(){ btn.disabled = false; msg('ownMsg', 'مفيش نت'); });
+}
+
+function waText(w){
+  return 'السلام عليكم يا ' + w.name.split(' ')[0] + ' 👋\n' +
+         'ده تطبيق الحضور والانصراف بتاع شركة البراق.\n' +
+         '١- دوس على اللينك ده: ' + w.link + '\n' +
+         '٢- دوس «ثبّت تطبيق الحضور» وبعدين «تثبيت»\n' +
+         '٣- كل يوم افتح الأيقونة ودوس «حضور» لما توصل و«انصراف» لما تمشي ✅';
+}
+function waUrl(w){ return 'https://wa.me/' + (w.phone || '') + '?text=' + encodeURIComponent(waText(w)); }
+function copyMsg(w){
+  if (!w) return;
+  var t = waText(w);
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ alertOk('اتنسخت الرسالة ✔'); })
+    .catch(function(){ prompt('انسخ الرسالة:', t); });
+}
+function alertOk(t){ msg('listMsg', t, true); setTimeout(function(){ msg('listMsg', ''); }, 2500); }
+
+function addWorker(){
+  var name = $('name').value.trim().replace(/\s+/g, ' ');
+  if (name.split(' ').length < 2) { msg('addMsg', 'اكتب اسم الموظف كامل (اتنين أو تلاتة أسماء)'); return; }
+  $('addBtn').disabled = true; msg('addMsg', ''); $('result').style.display = 'none';
+  api({ action: 'admin_add', name: name, phone: $('phone').value, code: $('code').value.trim() }).then(function(r){
+    $('addBtn').disabled = false;
+    if (!r.ok) { msg('addMsg', r.error); return; }
+    current = r.worker;
+    $('rName').textContent = r.worker.name; $('rCode').textContent = r.worker.code;
+    $('rLink').textContent = r.worker.link; $('rWa').href = waUrl(r.worker);
+    $('rWa').textContent = r.worker.phone ? '📲 ابعت على واتساب' : '📲 ابعت على واتساب (اختار الشخص)';
+    $('result').style.display = 'block';
+    $('name').value = ''; $('phone').value = ''; $('code').value = '';
+    load();
+  }).catch(function(){ $('addBtn').disabled = false; msg('addMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+function load(){
+  return api({ action: 'admin_list' }).then(function(r){
+    if (!r.ok) { msg('listMsg', r.error); return false; }
+    workers = r.workers; render(); fillWorkers(); if (sites.length) renderSites();
+    if (r.ctl_phone !== undefined && document.activeElement !== $('ctlPhone')) $('ctlPhone').value = r.ctl_phone ? '0' + String(r.ctl_phone).replace(/^20/, '') : '';
+  }).catch(function(){ msg('listMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+
+/* زرار التحديث: الأيقونة بتلف لحد ما البيانات توصل من جوجل */
+function refresh(btn, fn){
+  if (btn.disabled) return;
+  var label = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinning">🔄</span> جاري التحديث…';
+  Promise.resolve(fn()).then(function(v){
+    btn.disabled = false;
+    btn.innerHTML = v === false ? '⚠️ ماتحدّثش' : '✔ اتحدّث';
+    btn.classList.toggle('done', v !== false);
+    setTimeout(function(){ btn.innerHTML = label; btn.classList.remove('done'); }, 1500);
+  });
+}
+
+function render(){
+  applySort('workers');
+  var q = $('q').value.trim();
+  var list = workers.filter(function(w){ return !q || w.name.indexOf(q) >= 0 || w.code.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+  $('count').textContent = workers.filter(function(w){ return w.active; }).length;
+  if (!list.length) { $('tbody').innerHTML = '<tr><td colspan="7" class="muted">مفيش موظفين</td></tr>'; return; }
+  $('tbody').innerHTML = list.map(function(w, i){
+    var idx = workers.indexOf(w);
+    var last = w.last ? '<span class="pill ' + (w.last.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> ' + esc(w.last.time) : '<span class="muted">لسه</span>';
+    return '<tr class="' + (w.active ? '' : 'stopped') + '">' +
+      '<td class="nw">' + esc(w.code) + '</td>' +
+      '<td class="nw">' + esc(w.name) + ' <button class="btn sec sm" onclick="rename(' + idx + ')" title="تعديل الاسم">✏️</button></td>' +
+      '<td class="nw" style="direction:ltr;text-align:right">' + (w.phone ? esc(w.phone) : '<span class="muted">—</span>') +
+        ' <button class="btn sec sm" onclick="editPhone(' + idx + ')">✏️</button></td>' +
+      '<td class="nw">' + last + '</td>' +
+      '<td class="nw">' + (w.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">متوقف</span>') + '</td>' +
+      '<td class="nw" style="text-align:center"><input type="checkbox" class="chk" title="يقدر يوافق على التصاريح من تطبيقه"' + (w.approver ? ' checked' : '') + ' onchange="setAppr(' + idx + ', this)"></td>' +
+      '<td class="nw"><div class="acts">' +
+        (w.active ? '<a class="btn wa sm" target="_blank" rel="noopener" href="' + esc(waUrl(w)) + '">📲 ابعت</a>' +
+                    '<button class="btn sec sm" onclick="copyMsg(workers[' + idx + '])">📋 نسخ</button>' : '') +
+        (w.device ? '<button class="btn sec sm" onclick="resetDev(' + idx + ')" title="فك ربط الموبايل — لو الموظف غيّر موبايله">📵 فك الربط</button>' : '') +
+        '<button class="btn sec sm" onclick="toggle(' + idx + ')">' + (w.active ? '⛔ إيقاف' : '✅ تشغيل') + '</button>' +
+        (w.last ? '' : '<button class="btn sec sm" onclick="delWorker(' + idx + ')" title="مسح نهائي (للي ملهوش بصمات بس)">🗑️ مسح</button>') +
+      '</div></td></tr>';
+  }).join('');
+}
+
+function resetDev(i){
+  var w = workers[i];
+  if (!confirm('فك ربط موبايل ' + w.name + '؟\nأول موبايل يسجل بعد كده هيتربط بيه.')) return;
+  api({ action: 'admin_reset_device', code: w.code }).then(function(r){ if (r.ok) { alertOk('اتفك الربط ✔'); load(); } else msg('listMsg', r.error); });
+}
+function toggle(i){
+  var w = workers[i];
+  if (!confirm((w.active ? 'إيقاف ' : 'تشغيل ') + w.name + '؟' + (w.active ? '\nاللينك بتاعه هيبطل يشتغل، وسجله القديم هيفضل موجود.' : ''))) return;
+  api({ action: 'admin_toggle', code: w.code, active: !w.active }).then(function(r){ if (r.ok) load(); else msg('listMsg', r.error); });
+}
+function rename(i){
+  var w = workers[i];
+  var n = prompt('الاسم الصحيح لـ ' + w.code + ':', w.name);
+  if (n === null) return;
+  n = n.trim().replace(/\s+/g, ' ');
+  if (!n || n === w.name) return;
+  api({ action: 'admin_rename', code: w.code, name: n }).then(function(r){ if (r.ok) { alertOk('اتعدل الاسم ✔'); load(); } else msg('listMsg', r.error); });
+}
+function delWorker(i){
+  var w = workers[i];
+  if (!confirm('مسح ' + w.name + ' (' + w.code + ') نهائي؟\nاللينك بتاعه هيبطل يشتغل ومش هيرجع.')) return;
+  api({ action: 'admin_delete', code: w.code }).then(function(r){ if (r.ok) { alertOk('اتمسح ✔'); load(); } else msg('listMsg', r.error); });
+}
+function editPhone(i){
+  var w = workers[i];
+  var p = prompt('رقم موبايل ' + w.name + ' (واتساب):', w.phone ? '0' + String(w.phone).replace(/^20/, '') : '');
+  if (p === null) return;
+  api({ action: 'admin_phone', code: w.code, phone: p }).then(function(r){ if (r.ok) load(); else msg('listMsg', r.error); });
+}
+
+/* ---- المواقع ---- */
+var unknown = [], sites = [];
+function mapUrl(lat, lng){ return 'https://www.google.com/maps?q=' + lat + ',' + lng; }
+function loadSites(){
+  return Promise.all([
+    api({ action: 'admin_unknown' }).then(function(r){ if (r.ok) { unknown = r.rows; renderUnknown(); } else { msg('siteMsg', r.error); return false; } }),
+    api({ action: 'admin_sites' }).then(function(r){ if (r.ok) { sites = r.sites; renderSites(); fillSites(); } else return false; })
+  ]).then(function(a){ return a.indexOf(false) >= 0 ? false : true; })
+    .catch(function(){ msg('siteMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderUnknown(){
+  applySort('unk');
+  if (!unknown.length) { $('unk').innerHTML = '<tr><td colspan="5" class="muted">مفيش أماكن جديدة 👍</td></tr>'; return; }
+  $('unk').innerHTML = unknown.map(function(u, i){
+    var weak = Number(u.acc) > 50;
+    return '<tr><td class="nw">' + esc(u.time) + '</td><td class="nw">' + esc(u.name) + ' <span class="muted">(' + esc(u.code) + ')</span>' +
+        ' <span class="pill ' + (u.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span></td>' +
+      '<td>' + (u.nogps ? '<span class="muted">📵 من غير لوكيشن</span>'
+                        : '<a href="' + mapUrl(u.lat, u.lng) + '" target="_blank" rel="noopener">🗺️ افتح على الخريطة</a>' +
+                          (u.site ? ' <span class="muted">— بعيد ' + esc(u.dist) + ' م عن ' + esc(u.site) + '</span>' : '')) +
+        (u.place ? '<br><span class="wplace">الموظف كتب: ' + esc(u.place) + '</span>' : '') + '</td>' +
+      '<td class="nw">' + (u.acc ? esc(u.acc) + ' م' : '—') + (weak ? ' <span class="pill out">ضعيفة</span>' : '') + '</td>' +
+      '<td class="nw" id="unkA' + i + '"><div class="acts">' +
+        (u.nogps ? '' : '<button class="btn pri sm" onclick="makeSite(' + i + ')">اعتبره موقع</button>') +
+        '<button class="btn sec sm" onclick="assignOpen(' + i + ')" title="تسجيل البصمة دي على موقع متسجل">📌 ضمه لموقع</button>' +
+        '<button class="btn sec sm" onclick="unkHide(' + i + ')" title="يشيله من القايمة بس — البصمة بتفضل في السجل">✖ تجاهل</button></div></td></tr>';
+  }).join('');
+}
+function assignOpen(i){
+  var act = sites.filter(function(s){ return s.active; }).concat(sites.filter(function(s){ return !s.active; }));
+  if (!act.length) { msg('siteMsg', 'لسه مفيش مواقع متسجلة'); return; }
+  var u = unknown[i];
+  var sel = '<select id="unkS' + i + '" style="min-width:150px;padding:6px 8px;font-size:15px"><option value="">— اختار الموقع —</option>' +
+    act.map(function(s){ return '<option value="' + esc(s.name) + '"' + (u.site === s.name ? ' selected' : '') + '>' + esc(s.name) +
+      (s.allowance ? ' — علاوة ' + esc(s.allowance) + '%' : '') + (s.active ? '' : ' (منتهي)') + '</option>'; }).join('') + '</select>';
+  $('unkA' + i).innerHTML = '<div class="acts">' + sel + '<button class="btn pri sm" onclick="assignSave(' + i + ')">✔ سجّل</button>' +
+    '<button class="btn sec sm" onclick="renderUnknown()">✖</button></div>';
+}
+function assignSave(i){
+  var u = unknown[i], site = $('unkS' + i).value;
+  if (!site) { msg('siteMsg', 'اختار الموقع من القايمة'); return; }
+  var by = needBy('siteMsg'); if (!by) return;
+  msg('siteMsg', 'جاري الحفظ…', true);
+  api({ action: 'admin_unk_assign', by: by, id: u.id, site: site }).then(function(r){
+    if (!r.ok) { msg('siteMsg', r.error); return; }
+    msg('siteMsg', 'بصمة ' + u.name + ' اتسجلت على «' + site + '» ✔ — السطر الجديد رقم ' + r.id, true);
+    unknown.splice(i, 1); renderUnknown(); loadPunches();
+  }).catch(function(){ msg('siteMsg', 'مفيش نت — جرّب تاني'); });
+}
+function renderSites(){
+  applySort('sites');
+  $('siteCount').textContent = sites.filter(function(s){ return s.active; }).length;
+  if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="7" class="muted">لسه مفيش مواقع</td></tr>'; return; }
+  var appr = workers.filter(function(w){ return w.approver && w.active; });
+  $('sites').innerHTML = sites.map(function(s, i){
+    return '<tr class="' + (s.active ? '' : 'stopped') + '"><td class="nw"><b>' + esc(s.name) + '</b></td><td class="nw"><input class="pct" id="rad' + i + '" type="number" min="10" max="5000" step="5" value="' + esc(s.radius) + '"' +
+        ' oninput="$(\'svr' + i + '\').classList.remove(\'hide\')" onkeydown="if(event.key===\'Enter\')saveRadius(' + i + ')"> م ' +
+        '<button class="btn pri sm hide" id="svr' + i + '" onclick="saveRadius(' + i + ')">💾 حفظ</button></td>' +
+      '<td class="nw"><input class="pct" id="pct' + i + '" type="number" min="0" max="200" step="0.5" value="' + esc(s.allowance || 0) + '"' +
+        ' oninput="$(\'sv' + i + '\').classList.remove(\'hide\')" onkeydown="if(event.key===\'Enter\')saveAllow(' + i + ')"> % ' +
+        '<button class="btn pri sm hide" id="sv' + i + '" onclick="saveAllow(' + i + ')">💾 حفظ</button></td>' +
+      '<td class="nw">' + (s.active ? '<span class="pill in">شغال</span>' : '<span class="pill off">منتهي</span>') + '</td>' +
+      '<td class="nw"><select onchange="setSiteAppr(' + i + ', this)" style="min-width:150px;padding:6px 8px;font-size:15px">' +
+        '<option value="">— المتحكم بس —</option>' + appr.map(function(w){ return '<option value="' + esc(w.code) + '"' + (s.approver === w.code ? ' selected' : '') + '>' + esc(w.name) + '</option>'; }).join('') +
+        (s.approver && !appr.some(function(w){ return w.code === s.approver; }) ? '<option value="' + esc(s.approver) + '" selected>⚠️ ' + esc(s.approver) + ' (مبقاش مسؤول — الطلبات للمتحكم)</option>' : '') +
+      '</select></td>' +
+      '<td class="nw"><a href="' + mapUrl(s.lat, s.lng) + '" target="_blank" rel="noopener">🗺️ افتح</a></td>' +
+      '<td class="nw"><div class="acts">' +
+        '<button class="btn sec sm" onclick="toggleSite(' + i + ')">' + (s.active ? '🏁 إنهاء الموقع' : '✅ تشغيل') + '</button>' +
+        '<button class="btn sec sm" onclick="delSite(' + i + ')" title="للمواقع اللي اتسجلت بالغلط بس">🗑️ حذف</button>' +
+      '</div></td></tr>';
+  }).join('');
+}
+function saveRadius(i){
+  var s = sites[i], n = Number($('rad' + i).value);
+  if (!isFinite(n) || n < 10 || n > 5000) { msg('sitesMsg', 'نصف القطر لازم يكون من 10 لـ 5000 متر'); return; }
+  $('svr' + i).disabled = true; msg('sitesMsg', 'جاري الحفظ وإعادة حساب البصمات…', true);
+  api({ action: 'admin_site_radius', name: s.name, radius: n }).then(function(r){
+    $('svr' + i).disabled = false;
+    if (!r.ok) { msg('sitesMsg', r.error); return; }
+    s.radius = r.radius; $('svr' + i).classList.add('hide');
+    msg('sitesMsg', 'نصف قطر «' + s.name + '» بقى ' + r.radius + ' م ✔ — واتعاد حساب ' + r.updated + ' بصمة', true);
+    setTimeout(function(){ msg('sitesMsg', ''); }, 4000);
+    loadSites(); loadPunches();
+  }).catch(function(){ $('svr' + i).disabled = false; msg('sitesMsg', 'مفيش نت — جرّب تاني'); });
+}
+function saveAllow(i){
+  var s = sites[i], v = $('pct' + i).value.trim();
+  if (v === '') v = '0';
+  var n = Number(v);
+  if (!isFinite(n) || n < 0 || n > 200) { msg('sitesMsg', 'نسبة العلاوة لازم تكون رقم من 0 لـ 200'); return; }
+  $('sv' + i).disabled = true;
+  api({ action: 'admin_site_allowance', name: s.name, allowance: n }).then(function(r){
+    $('sv' + i).disabled = false;
+    if (!r.ok) { msg('sitesMsg', r.error); return; }
+    s.allowance = r.allowance; $('sv' + i).classList.add('hide');
+    msg('sitesMsg', 'علاوة «' + s.name + '» بقت ' + r.allowance + '% ✔ (للبصمات الجديدة)', true);
+    setTimeout(function(){ msg('sitesMsg', ''); }, 3000);
+  }).catch(function(){ $('sv' + i).disabled = false; msg('sitesMsg', 'مفيش نت — جرّب تاني'); });
+}
+function toggleSite(i){
+  var s = sites[i];
+  var q = s.active ? 'إنهاء موقع «' + s.name + '»؟\nالبصمات القديمة هتفضل باسمه، والبصمات الجديدة مش هتتقارن بيه.'
+                   : 'تشغيل موقع «' + s.name + '» تاني؟';
+  if (!confirm(q)) return;
+  api({ action: 'admin_site_toggle', name: s.name, active: !s.active }).then(function(r){ if (r.ok) loadSites(); else msg('siteMsg', r.error); });
+}
+function makeSite(i){
+  var u = unknown[i];
+  if (Number(u.acc) > 50 && !confirm('دقة البصمة دي ' + u.acc + ' متر (ضعيفة). المكان ممكن يبقى مش مظبوط.\nتكمل برضه؟')) return;
+  var name = prompt('اسم الموقع (مثلاً: مستشفى المعادي):', u.place || '');
+  if (!name || !name.trim()) return;
+  var rad = prompt('نصف القطر بالمتر (المسافة المسموح بيها حوالين الموقع):', '300');
+  if (rad === null) return;
+  var allow = prompt('نسبة العلاوة على الأجور في الموقع ده % (اكتب 0 لو مفيش علاوة):', '0');
+  if (allow === null) return;
+  msg('siteMsg', 'جاري الحفظ…', true);
+  api({ action: 'admin_add_site', name: name.trim(), radius: Number(rad) || 300, allowance: allow, lat: u.lat, lng: u.lng }).then(function(r){
+    if (!r.ok) { msg('siteMsg', r.error); return; }
+    msg('siteMsg', 'اتضاف الموقع «' + name.trim() + '» ✔ — واتحدّث ' + r.updated + ' بصمة في السجل', true);
+    loadSites(); load();
+  });
+}
+function delSite(i){
+  var s = sites[i];
+  if (!confirm('⚠️ حذف موقع «' + s.name + '» من قايمة المواقع؟\nالبصمات القديمة والأرشيف هيفضلوا باسم الموقع زي ما هم، والبصمات الجديدة مش هتتقارن بيه.\nلو الشغل في الموقع خلص، الأحسن تدوس «🏁 إنهاء الموقع».')) return;
+  api({ action: 'admin_del_site', name: s.name }).then(function(r){ if (r.ok) loadSites(); else msg('sitesMsg', r.error); });
+}
+
+/* ---- المرحلة 2: البصمات (مراجعة وتعديل يدوي) ---- */
+var punches = [], editId = null, fType = null;
+function cairo(d, part){   // تاريخ/ساعة القاهرة: 'yyyy-mm-dd' أو 'HH:mm'
+  var o = part === 'time' ? { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+                          : { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' };
+  return new Intl.DateTimeFormat('en-CA', o).format(d);
+}
+function initPunches(){
+  var now = new Date();
+  $('pTo').value = cairo(now);
+  $('pFrom').value = cairo(new Date(now.getTime() - 6 * 86400000));   // آخر 7 أيام
+}
+function needBy(){ return (ME && ME.name) || 'المتحكم'; }   // المرحلة 7: الاسم من الحساب (السيرفر بياخده من الجلسة)
+function fillWorkers(){
+  var keep1 = $('pWorker').value, keep2 = $('fWorker').value;
+  var opts = workers.slice().sort(function(a, b){ return (b.active - a.active); }).map(function(w){
+    return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + (w.active ? '' : ' (متوقف)') + '</option>';
+  }).join('');
+  $('pWorker').innerHTML = '<option value="">كل الموظفين</option>' + opts;
+  $('fWorker').innerHTML = '<option value="">— اختار الموظف —</option>' + opts;
+  $('pWorker').value = keep1; $('fWorker').value = keep2;
+}
+function fillSites(){
+  var keep = $('fSite').value;
+  $('fSite').innerHTML = '<option value="">من غير موقع — علاوة 0</option>' + sites.map(function(s){
+    return '<option value="' + esc(s.name) + '">' + esc(s.name) + (s.allowance ? ' — علاوة ' + esc(s.allowance) + '%' : '') + (s.active ? '' : ' (منتهي)') + '</option>';
+  }).join('');
+  $('fSite').value = keep;
+}
+function loadPunches(){
+  return api({ action: 'admin_punches', code: $('pWorker').value, from: $('pFrom').value, to: $('pTo').value }).then(function(r){
+    if (!r.ok) { msg('punchMsg', r.error); return false; }
+    punches = r.rows; renderPunches();
+  }).catch(function(){ msg('punchMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderPunches(){
+  applySort('punches');
+  if (!punches.length) { $('punches').innerHTML = '<tr><td colspan="7" class="muted">مفيش بصمات في الأيام دي</td></tr>'; return; }
+  $('punches').innerHTML = punches.map(function(p, i){
+    var cx = p.status === 'ملغي', cr = p.status === 'إلغاء';
+    var manual = String(p.notes).split('، ').indexOf('يدوي') >= 0;
+    var rest = p.type === 'REST';
+    var type = cr ? '🚫 إلغاء رقم ' + esc(p.ref)
+             : rest ? '<span class="pill rest">🌴 راحة</span>'
+             : '<span class="pill ' + (p.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span>' + (manual ? ' <span class="pill man">يدوي</span>' : '');
+    var where = '';
+    if (!cr) {
+      if (p.place) where = '<span class="wplace">' + esc(p.place) + '</span>';
+      else if (p.site) where = esc(p.site);
+      if (p.lat !== '' && p.lat != null) where += (where ? ' ' : '') + '<a href="' + mapUrl(p.lat, p.lng) + '" target="_blank" rel="noopener">🗺️</a>';
+      if (!where) where = '<span class="muted">—</span>';
+    }
+    var notes = cr ? '' : esc(String(p.notes).split('، ').filter(function(x){ return x && x !== 'يدوي'; }).join('، '));
+    var acts = (cx || cr) ? (cx ? '<span class="muted">ملغية</span>' : '')
+             : '<div class="acts">' + (rest ? '' : '<button class="btn sec sm" onclick="openForm(' + i + ')">✏️ تعديل</button>') +
+               '<button class="btn sec sm" onclick="cancelP(' + i + ')">🚫 إلغاء</button></div>';
+    return '<tr class="' + (cx ? 'cx' : cr ? 'cxrow' : p.rest ? 'restday' : '') + '"' + (p.rest && !cx && !cr ? ' title="شغل يوم راحة"' : '') + '><td class="nw">' + esc(p.id) + '</td>' +
+      '<td class="nw">' + (p.wd ? '<span class="wd">' + esc(p.wd) + '</span> ' : '') + esc(p.time) + '</td><td class="nw">' + esc(p.name) + ' <span class="muted">(' + esc(p.code) + ')</span></td>' +
+      '<td class="nw">' + type + '</td><td>' + where + '</td>' +
+      '<td>' + notes + (p.review ? '<div class="rv">' + esc(p.review) + '</div>' : '') + '</td>' +
+      '<td class="nw acts2">' + acts + '</td></tr>';
+  }).join('');
+}
+function setType(t){
+  fType = t;
+  $('fIN').className = t === 'IN' ? 'on i' : ''; $('fOUT').className = t === 'OUT' ? 'on o' : '';
+}
+function chip(el){ $('fReason').value = el.textContent; $('fReason').focus(); }
+function openForm(i){
+  var p = (i === undefined) ? null : punches[i];
+  editId = p ? p.id : null;
+  $('pfTitle').textContent = p ? ('✏️ تعديل البصمة رقم ' + p.id + ' — ' + p.name) : '➕ بصمة يدوي';
+  $('fWorker').value = p ? p.code : ($('pWorker').value || '');
+  $('fWorker').disabled = !!p; $('fNum').disabled = !!p; syncNum();
+  setType(p ? p.type : null);
+  var now = new Date();
+  $('fDate').value = p ? p.date : cairo(now);
+  $('fTime').value = p ? p.hm : '';
+  $('fSite').value = (p && p.site && sites.some(function(s){ return s.name === p.site; }) && !p.place) ? p.site : '';
+  $('fReason').value = '';
+  $('fSave').textContent = p ? '💾 حفظ التعديل' : '💾 حفظ البصمة';
+  $('pForm').classList.remove('hide'); msg('punchMsg', '');
+  $('pForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(function(){ (p ? $('fTime') : ($('fWorker').value ? $('fTime') : $('fWorker'))).focus(); }, 300);
+}
+function closeForm(){ $('pForm').classList.add('hide'); editId = null; $('fWorker').disabled = false; $('fNum').disabled = false; }
+function savePunch(){
+  var by = needBy(); if (!by) return;
+  var b = { by: by, code: $('fWorker').value, type: fType, date: $('fDate').value, time: $('fTime').value,
+            site: $('fSite').value, reason: $('fReason').value.trim() };
+  if (!b.code) { msg('punchMsg', 'اختار الموظف'); return; }
+  if (!b.type) { msg('punchMsg', 'اختار حضور ولا انصراف'); return; }
+  if (!b.date || !b.time) { msg('punchMsg', 'اكتب التاريخ والساعة'); return; }
+  if (b.reason.length < 3) { msg('punchMsg', 'اكتب السبب'); $('fReason').focus(); return; }
+  if (editId) { b.action = 'admin_edit'; b.id = editId; } else b.action = 'admin_manual_add';
+  $('fSave').disabled = true;
+  api(b).then(function(r){
+    $('fSave').disabled = false;
+    if (!r.ok) { msg('punchMsg', r.error); return; }
+    msg('punchMsg', (editId ? 'اتعدلت البصمة ✔ — الجديدة رقم ' : 'اتضافت البصمة ✔ رقم ') + r.id, true);
+    if (b.date < $('pFrom').value) $('pFrom').value = b.date;
+    if (b.date > $('pTo').value) $('pTo').value = b.date;
+    closeForm(); loadPunches(); load();
+  }).catch(function(){ $('fSave').disabled = false; msg('punchMsg', 'مفيش نت — جرّب تاني'); });
+}
+function cancelP(i){
+  var p = punches[i];
+  var by = needBy(); if (!by) return;
+  var reason = prompt('إلغاء بصمة ' + (p.type === 'IN' ? 'حضور' : 'انصراف') + ' ' + p.name + ' (' + p.time + ')\nاكتب سبب الإلغاء:');
+  if (reason === null) return;
+  reason = reason.trim();
+  if (reason.length < 3) { msg('punchMsg', 'لازم تكتب سبب الإلغاء'); return; }
+  api({ action: 'admin_cancel', by: by, id: p.id, reason: reason }).then(function(r){
+    if (!r.ok) { msg('punchMsg', r.error); return; }
+    msg('punchMsg', 'اتلغت البصمة رقم ' + p.id + ' ✔', true);
+    loadPunches(); load();
+  }).catch(function(){ msg('punchMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- المرحلة 3: التصاريح ---- */
+var reqs = [];
+function loadReqs(){
+  return api({ action: 'admin_reqs', days: 30 }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); return false; }
+    reqs = r.rows; renderReqs();
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderReqs(){
+  applySort('reqs');
+  var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
+  $('reqN').textContent = np; $('reqN').classList.toggle('hide', !np);
+  if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="7" class="muted">مفيش طلبات 👍</td></tr>'; return; }
+  $('reqs').innerHTML = reqs.map(function(q, i){
+    var where = q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
+    if (q.lat !== '' && q.lat != null) where += ' <a href="' + mapUrl(q.lat, q.lng) + '" target="_blank" rel="noopener">🗺️</a>';
+    var dec = q.status === 'مستني'
+      ? '<div class="acts"><button class="btn sm yes" onclick="decideA(' + i + ',\'approve\')">✔ موافقة</button><button class="btn sm no" onclick="decideA(' + i + ',\'reject\')">✖ رفض</button></div>'
+      : '<span class="pill ' + (q.status === 'موافق' ? 'in' : 'out') + '">' + esc(q.status) + '</span> <span class="muted">' + esc(q.by) + ' — ' + esc(q.decided) +
+        (q.note ? ' — ' + esc(q.note) : '') + (q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>' +
+        ' <button class="btn sec sm" onclick="reqHide(' + i + ')" title="يشيله من الشاشة بس — بيفضل في الشيت">✖ إخفاء</button>';
+    return '<tr' + (q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
+      '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
+      '<td class="nw">' + (q.type === 'REST'
+          ? '<span class="pill rest">🌴 راحة</span> <span class="kind">' + esc(restRange(q)) + '</span>'
+          : '<span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>') +
+        (q.proxy ? '<div class="muted" style="margin-top:4px">بصمة بواسطة ' + esc(nameOf(q.proxy)) + '</div>' : '') +
+        (q.status === 'مستني' ? '<div class="muted" style="margin-top:4px">رايح لـ: ' + (q.to ? esc(q.to.name) : 'المتحكم بس') + '</div>' : '') + '</td>' +
+      '<td><span class="why">' + esc(q.reason) + '</span></td><td>' + where + '</td><td>' + dec + '</td></tr>';
+  }).join('');
+}
+function restRange(q){
+  var dm = function(y){ return y ? y.slice(8, 10) + '/' + y.slice(5, 7) : ''; };
+  var n = q.from && q.to_day ? Math.round((new Date(q.to_day) - new Date(q.from)) / 86400000) + 1 : 1;
+  return (q.from === q.to_day ? dm(q.from) : 'من ' + dm(q.from) + ' لـ ' + dm(q.to_day)) + ' (' + n + ' يوم)';
+}
+function nameOf(code){ var w = workers.find(function(x){ return x.code === code; }); return w ? w.name : code; }
+function decideA(i, d){
+  var q = reqs[i];
+  var by = needBy('reqMsg'); if (!by) return;
+  var note = '';
+  if (d === 'reject') {
+    var hint = q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل';
+    if (q.type === 'REST') hint = 'أيام الراحة مش هتتسجل';
+    note = prompt('رفض طلب ' + q.name + ' (' + q.kind + ') — ' + hint + '\nسبب الرفض (اختياري):', '');
+    if (note === null) return;
+  }
+  api({ action: 'admin_req_decide', by: by, id: q.id, decision: d, note: note }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); loadReqs(); return; }
+    msg('reqMsg', 'طلب ' + q.name + ': ' + r.status + (r.recorded ? ' ✔ — اتسجل ' + (q.type === 'REST' ? '' : 'الساعة ') + r.recorded : ' — متسجلش'), true);
+    loadReqs(); loadPunches(); load();
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
+}
+function setSiteAppr(i, el){
+  var s = sites[i], code = el.value;
+  api({ action: 'admin_site_approver', name: s.name, code: code }).then(function(r){
+    if (!r.ok) { msg('sitesMsg', r.error); renderSites(); return; }
+    s.approver = code;
+    var w = workers.find(function(x){ return x.code === code; });
+    msg('sitesMsg', 'تصاريح «' + s.name + '» بقت ' + (w ? 'لـ ' + w.name : 'للمتحكم بس') + ' ✔', true);
+    setTimeout(function(){ msg('sitesMsg', ''); }, 3000);
+    loadReqs();
+  }).catch(function(){ msg('sitesMsg', 'مفيش نت — جرّب تاني'); renderSites(); });
+}
+function setAppr(i, el){
+  var w = workers[i];
+  api({ action: 'admin_approver', code: w.code, on: el.checked }).then(function(r){
+    if (!r.ok) { el.checked = !el.checked; msg('listMsg', r.error); return; }
+    w.approver = el.checked; renderSites(); loadReqs();
+    alertOk(w.name + (el.checked ? ' بقى مسؤول تصاريح ✔ (يفتح التطبيق تاني علشان يظهرله الزرار)' : ' مبقاش مسؤول تصاريح'));
+  }).catch(function(){ el.checked = !el.checked; msg('listMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- إخفاء من الشاشة بس (البيانات بتفضل في الشيت) ---- */
+function reqHide(i){
+  var q = reqs[i];
+  api({ action: 'admin_req_hide', id: q.id }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); return; }
+    reqs.splice(i, 1); renderReqs();
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
+}
+function unkHide(i){
+  var u = unknown[i];
+  api({ action: 'admin_unk_hide', id: u.id }).then(function(r){
+    if (!r.ok) { msg('siteMsg', r.error); return; }
+    unknown.splice(i, 1); renderUnknown();
+  }).catch(function(){ msg('siteMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- المرحلة 4: الأرشيف ---- */
+function archive(){
+  var b = $('arcBtn');
+  b.disabled = true; msg('arcMsg', 'جاري العد…', true);
+  api({ action: 'admin_archive' }).then(function(r){
+    b.disabled = false;
+    if (!r.ok) { msg('arcMsg', r.error); return; }
+    if (!r.log && !r.reqs) { msg('arcMsg', 'مفيش حاجة أقدم من ' + r.cutoff + ' — مفيش أرشفة 👍', true); return; }
+    if (!confirm('هيتنقل للأرشيف:\n• ' + r.log + ' بصمة\n• ' + r.reqs + ' طلب تصريح (محسوم)\nكلهم قبل ' + r.cutoff + '.\n\nتكمل؟')) { msg('arcMsg', ''); return; }
+    b.disabled = true; msg('arcMsg', 'جاري الأرشفة…', true);
+    return api({ action: 'admin_archive', run: true }).then(function(x){
+      b.disabled = false;
+      if (!x.ok) { msg('arcMsg', x.error); return; }
+      msg('arcMsg', 'اتأرشف ✔ ' + x.log + ' بصمة و' + x.reqs + ' طلب (قبل ' + x.cutoff + ')', true);
+      load(); loadPunches(); loadReqs(); loadSites();
+    });
+  }).catch(function(){ b.disabled = false; msg('arcMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- المرحلة 6: بحث برقم الموظف في البصمة اليدوي ---- */
+function codeNum(c){ var m = String(c || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : 0; }
+function findNum(enter){
+  var t = $('fNum').value.replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d]/g, '');
+  var h = $('fNumHint');
+  if (!t) { h.textContent = ''; h.className = 'numhint'; return; }
+  var w = workers.find(function(x){ return codeNum(x.code) === Number(t); });
+  if (w) { $('fWorker').value = w.code; h.textContent = '✔ ' + w.name + (w.active ? '' : ' (متوقف)'); h.className = 'numhint';
+           if (enter) $('fTime').focus(); }
+  else { h.textContent = 'مفيش موظف بالرقم ده'; h.className = 'numhint bad'; }
+}
+function syncNum(){
+  var w = workers.find(function(x){ return x.code === $('fWorker').value; });
+  $('fNum').value = w ? codeNum(w.code) : ''; $('fNumHint').textContent = w ? '✔ ' + w.name : ''; $('fNumHint').className = 'numhint';
+}
+
+/* ---- المرحلة 6: موبايل المتحكم ---- */
+function saveCtlPhone(){
+  var v = $('ctlPhone').value.trim();
+  api({ action: 'admin_ctl_phone', phone: v }).then(function(r){
+    if (!r.ok) { msg('reqMsg', r.error); return; }
+    msg('reqMsg', r.phone ? 'اتحفظ موبايل المتحكم ✔ — الموظفين هيبعتوله تنبيه بطلباتهم (يفتحوا التطبيق تاني)' : 'اتشال موبايل المتحكم', true);
+    setTimeout(function(){ msg('reqMsg', ''); }, 4000);
+  }).catch(function(){ msg('reqMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- المرحلة 6: الترتيب بأسهم رؤوس الأعمدة ---- */
+var sortState = {};
+var SORT = {
+  reqs: { data: function(){ return reqs; }, k: {
+    id: function(q){ return q.id; }, time: function(q){ return q.iso; }, who: function(q){ return q.name; },
+    kind: function(q){ return q.type === 'REST' ? 'راحة' : q.kind; }, why: function(q){ return q.reason; },
+    place: function(q){ return q.place || q.site || ''; }, st: function(q){ return q.status; } } },
+  workers: { data: function(){ return workers; }, k: {
+    code: function(w){ return codeNum(w.code); }, name: function(w){ return w.name; }, phone: function(w){ return w.phone || ''; },
+    last: function(w){ return w.last && w.last.iso ? w.last.iso : ''; }, st: function(w){ return w.active ? 1 : 0; },
+    appr: function(w){ return w.approver ? 1 : 0; } } },
+  punches: { data: function(){ return punches; }, k: {
+    id: function(p){ return p.id; }, time: function(p){ return p.iso; }, who: function(p){ return p.name; },
+    type: function(p){ return p.status ? 'ي' + p.status : p.type; }, place: function(p){ return p.place || p.site || ''; },
+    notes: function(p){ return String(p.notes || '') + ' ' + String(p.review || ''); } } },
+  unk: { data: function(){ return unknown; }, k: {
+    time: function(u){ return u.iso || ''; }, who: function(u){ return u.name; },
+    place: function(u){ return u.place || u.site || ''; }, acc: function(u){ return Number(u.acc) || 0; } } },
+  sites: { data: function(){ return sites; }, k: {
+    name: function(s){ return s.name; }, radius: function(s){ return Number(s.radius) || 0; },
+    allow: function(s){ return Number(s.allowance) || 0; }, st: function(s){ return s.active ? 1 : 0; },
+    appr: function(s){ return s.approver ? nameOf(s.approver) : ''; } } }
+};
+function applySort(t){
+  var st = sortState[t];
+  document.querySelectorAll('th.srt .ar[data-t="' + t + '"]').forEach(function(a){
+    var on = st && a.getAttribute('data-k') === st.k;
+    a.textContent = on ? (st.d > 0 ? '▲' : '▼') : '⇅'; a.classList.toggle('on', !!on);
+  });
+  if (!st) return;
+  var g = SORT[t].k[st.k], arr = SORT[t].data();
+  arr.sort(function(a, b){
+    var x = g(a), y = g(b);
+    if (typeof x === 'number' && typeof y === 'number') return (x - y) * st.d;
+    return String(x).localeCompare(String(y), 'ar', { numeric: true }) * st.d;
+  });
+}
+function sortBy(t, k){
+  var st = sortState[t];
+  sortState[t] = (st && st.k === k) ? { k: k, d: -st.d } : { k: k, d: 1 };
+  ({ reqs: renderReqs, workers: render, punches: renderPunches, unk: renderUnknown, sites: renderSites })[t]();
+}
+
+/* ---- المرحلة 6: الزرار بيتهز لما يتداس ---- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('button, a.btn, .chip, th.srt');
+  if (!b) return;
+  b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk');
+}, true);
+document.addEventListener('animationend', function(e){ if (e.animationName === 'shk' && e.target.classList) e.target.classList.remove('shk'); });
+
+/* ---- المرحلة 7: ريفريش البيانات كل 30 دقيقة (من غير ما يضيّع حاجة بتتكتب) ---- */
+var REFRESH_MS = 30 * 60 * 1000, lastRefresh = Date.now();
+function busy(){
+  if ($('app').classList.contains('hide')) return true;
+  if (!$('pForm').classList.contains('hide') || !$('chpw').classList.contains('hide')) return true;
+  if (document.querySelector('[id^="unkS"]')) return true;   // قايمة «ضم لموقع» مفتوحة
+  var a = document.activeElement;
+  return !!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'radio');
+}
+function autoRefresh(){
+  if (Date.now() - lastRefresh < REFRESH_MS || !S) return;
+  if (busy()) return;                       // نحاول تاني بعد دقيقة
+  lastRefresh = Date.now();
+  load(); loadSites(); loadPunches(); loadReqs();
+}
+setInterval(autoRefresh, 60 * 1000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) autoRefresh(); });
+
+/* ---- أيقونة المتحكم على الموبايل ---- */
+var installEvt = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; $('installBtn').classList.remove('hide'); });
+function installApp(){ if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.then(function(){ installEvt = null; $('installBtn').classList.add('hide'); }); }
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+
+(function(){
+  S = getS();
+  try { localStorage.removeItem('alb_k'); sessionStorage.removeItem('alb_k'); } catch (e) {}   // كلمة السر القديمة مبقتش بتتحفظ
+  if (!S) return;
+  api({ action: 'admin_me' }).then(function(r){
+    if (!r || !r.ok) return;
+    ME = { name: r.name, u: r.u || '', legacy: !!r.legacy };
+    enter();
+  }).catch(function(){ msg('loginMsg', 'مفيش نت — جرّب تاني'); });
+})();
+</script>
+</body>
+</html>
