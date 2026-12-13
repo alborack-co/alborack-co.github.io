@@ -158,6 +158,44 @@
     table.mc .acts select { flex: 1 1 100%; font-size: 16px !important; padding: 10px !important; }
   }
   .howto { background: #f6f8fa; border-radius: 10px; padding: 10px 12px; margin-top: 10px; line-height: 1.9; font-size: 14px; }
+  /* المرحلة 9: كلاس «in» بتاع الحضور الأخضر كان بيلوّن الصفحة كلها بعد الدخول */
+  body.in { background: #f3f5f8; color: #1d2430; }
+  /* المرحلة 9 (13/12): تابات ملونة زي فواصل الملفات */
+  .tabbar { display: flex; gap: 4px; align-items: flex-end; overflow-x: auto; overflow-y: hidden; padding: 8px 6px 0; border-bottom: 4px solid var(--tc, #12365a);
+            position: sticky; top: 0; z-index: 30; background: #f3f5f8; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .tab { flex: none; border: 0; border-radius: 12px 12px 0 0; padding: 9px 14px; font-family: inherit; font-size: 14px; font-weight: bold; color: #fff;
+         cursor: pointer; opacity: .72; white-space: nowrap; user-select: none; -webkit-user-select: none; touch-action: pan-x;
+         box-shadow: 0 -1px 3px rgba(0,0,0,.15); transition: opacity .15s, padding .15s; }
+  .tab.wide { padding-left: 24px; padding-right: 24px; }
+  .tab.on { opacity: 1; padding-top: 13px; }
+  .tab .tb { background: #fff; color: #b42318; border-radius: 20px; padding: 0 7px; font-size: 12px; margin-right: 4px; }
+  .tab.drag { opacity: .95; transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 14px rgba(0,0,0,.3); position: relative; z-index: 2; }
+  .tabhint { font-size: 12px; color: #6b7280; padding: 4px 8px 0; }
+  .tabp { display: none; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  .tabp.on { display: grid; }
+  .tabp > * { min-width: 0; }
+  /* ألوان الحضور: أحمر > أصفر > أسود > أزرق */
+  tr.c-red td { background: #fdecec; color: #9b1c1c; }
+  tr.c-yellow td { background: #fff3b0; color: #7a5b00; }
+  tr.c-black td { background: #000; color: #fff; }
+  tr.c-black td .muted, tr.c-black td .tg { color: #d1d5db; }
+  tr.c-blue td { background: #dbeafe; color: #1e3a8a; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; margin: 6px 0 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; border: 1px solid #c7ced8; }
+  .tg { font-size: 12px; color: #6b7280; display: block; }
+  .fwhint { font-size: 12px; color: #146c3c; margin-top: 6px; }
+  @media print {
+    header, .tabbar, .tabhint, .noprint, #emHint, #mail, #login { display: none !important; }
+    body { background: #fff; }
+    .wrap { margin: 0; max-width: none; padding: 0; }
+    .card { box-shadow: none; padding: 0; }
+    .scrollbox { max-height: none !important; overflow: visible !important; border: 0; }
+    .scrollbox thead th { position: static; }
+    th, tr[class^="c-"] td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tabp:not(.on) { display: none !important; }
+    th .ar { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -249,7 +287,10 @@
 </div>
 
 <div id="app" class="wrap hide">
+  <div class="tabbar" id="tabbar"></div>
+  <div class="tabhint">اسحب أي تاب يمين أو شمال علشان تغيّر الترتيب (على الموبايل: ضغطة طويلة وبعدين اسحب) — الترتيب بيتحفظ لحسابك.</div>
   <div id="emHint" class="hint hide">📧 ضيف إيميل جوجل بتاعك من كارت «👥 حسابات المتحكمين» تحت — هو اللي هيتفتحلك بيه السجل على Drive.</div>
+  <section class="tabp" data-tab="reqs">
   <!-- طلبات التصاريح (المرحلة 3) -->
   <div class="card rcard">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
@@ -268,6 +309,9 @@
     </table></div>
   </div>
 
+  </section>
+
+  <section class="tabp" data-tab="workers">
   <!-- إضافة موظف -->
   <div class="card">
     <h2>➕ إضافة موظف جديد</h2>
@@ -305,6 +349,9 @@
     </table></div>
   </div>
 
+  </section>
+
+  <section class="tabp" data-tab="punches">
   <!-- البصمات: مراجعة وتعديل يدوي (المرحلة 2) -->
   <div class="card pcard">
     <h2>✍️ البصمات — مراجعة وتعديل يدوي</h2>
@@ -322,9 +369,9 @@
       <div class="ttl" id="pfTitle">➕ بصمة يدوي</div>
       <div class="row">
         <label>رقم الموظف<input id="fNum" class="num" inputmode="numeric" placeholder="مثلاً 5" oninput="findNum()" onkeydown="if(event.key==='Enter')findNum(true)"><span class="numhint" id="fNumHint"></span></label>
-        <label>الموظف<select id="fWorker" onchange="syncNum()"></select></label>
+        <label>الموظف<select id="fWorker" onchange="syncNum()"></select><span class="fwhint" id="fwHint"></span></label>
         <label>النوع<div class="seg"><button type="button" id="fIN" onclick="setType('IN')">حضور</button><button type="button" id="fOUT" onclick="setType('OUT')">انصراف</button></div></label>
-        <label>التاريخ<input type="date" id="fDate"></label>
+        <label>التاريخ<input type="date" id="fDate" onchange="filterFW()"></label>
         <label>الساعة<input type="time" id="fTime"></label>
         <label>الموقع (للعلاوة)<select id="fSite"><option value="">من غير موقع — علاوة 0</option></select></label>
       </div>
@@ -351,6 +398,9 @@
     </table></div>
   </div>
 
+  </section>
+
+  <section class="tabp" data-tab="places">
   <!-- أماكن جديدة -->
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
@@ -379,6 +429,9 @@
     </table></div>
   </div>
 
+  </section>
+
+  <section class="tabp" data-tab="settings">
   <!-- المرحلة 8: شيت السجل + الأرشيف + مصرح الإدارة -->
   <div class="card">
     <h2>📊 شيت السجل</h2>
@@ -454,6 +507,72 @@
     <div style="margin-top:12px"><button class="btn sec" onclick="ownerLink(this)">📧 ابعت لينك إدارة المتحكمين لإيميل الشركة</button></div>
     <div class="msg" id="ownMsg"></div>
   </div>
+  </section>
+
+  <!-- المرحلة 9: الحضور اليومي -->
+  <section class="tabp" data-tab="daily">
+  <div class="card">
+    <div class="row noprint" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">🗓️ الحضور اليومي</h2>
+      <div class="row">
+        <label>اليوم<input type="date" id="dDate" onchange="loadDaily()" style="min-width:0"></label>
+        <label class="opt"><input type="checkbox" id="dAbs" onchange="loadDaily()"> اعرض اللي مبصموش</label>
+        <button class="btn sec" onclick="refresh(this, loadDaily)">🔄 تحديث</button>
+        <button class="btn pri" onclick="printDaily()">🖨️ طباعة</button>
+      </div>
+    </div>
+    <h2 id="dTitle" style="margin:4px 0 6px"></h2>
+    <div class="legend"><span><i style="background:#fdecec"></i>مكان مش متسجل</span><span><i style="background:#fff3b0"></i>تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#dbeafe"></i>يوم راحة أو جمعة</span></div>
+    <div class="msg" id="dMsg"></div>
+    <div class="tw scrollbox"><table>
+      <thead><tr><th class="srt" onclick="sortBy('daily','n')">م<span class="ar" data-t="daily" data-k="n">⇅</span></th><th class="srt" onclick="sortBy('daily','code')">الكود<span class="ar" data-t="daily" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('daily','name')">الاسم<span class="ar" data-t="daily" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('daily','site')">الموقع<span class="ar" data-t="daily" data-k="site">⇅</span></th><th class="srt" onclick="sortBy('daily','dept')">القسم<span class="ar" data-t="daily" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('daily','in')">الحضور<span class="ar" data-t="daily" data-k="in">⇅</span></th><th class="srt" onclick="sortBy('daily','out')">الانصراف<span class="ar" data-t="daily" data-k="out">⇅</span></th></tr></thead>
+      <tbody id="daily"><tr><td colspan="7" class="muted">اختار اليوم</td></tr></tbody>
+    </table></div>
+  </div>
+  </section>
+
+  <!-- المرحلة 9: الإجازات والأعياد الرسمية -->
+  <section class="tabp" data-tab="hols">
+  <div class="card">
+    <h2>🎉 الإجازات والأعياد الرسمية</h2>
+    <div class="muted">أي بصمة في يوم إجازة رسمية بيتكتب جنبها «إجازة رسمية» وبتتلون أسود والوقت أبيض. الحضور فيها محتاج تصريح (والطلب المستني مبيوقفش الموظف)، والانصراف حر لحد 8 م. الجدول محفوظ طول السنة.</div>
+    <div class="row" style="margin-top:12px">
+      <label>اسم الإجازة أو العيد<input id="hName" placeholder="مثلاً: عيد الفطر" onkeydown="if(event.key==='Enter')saveHol()"></label>
+      <label>من يوم<input type="date" id="hFrom" style="min-width:0"></label>
+      <label>لحد يوم (لو أكتر من يوم)<input type="date" id="hTo" style="min-width:0"></label>
+      <button class="btn pri" id="hSave" onclick="saveHol()">➕ إضافة</button>
+      <button class="btn sec hide" id="hCancel" onclick="resetHol()">إلغاء التعديل</button>
+    </div>
+    <div class="msg" id="hMsg"></div>
+    <div class="tw scrollbox" style="margin-top:12px"><table>
+      <thead><tr><th>الإجازة أو العيد</th><th>من يوم</th><th>لحد يوم</th><th>أيام</th><th></th></tr></thead>
+      <tbody id="hols"><tr><td colspan="5" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+  </section>
+
+  <!-- المرحلة 9: السجل جوه الصفحة (عرض وتنزيل بس) -->
+  <section class="tabp" data-tab="logv">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">📒 السجل (<span id="lvCount">0</span>)</h2>
+      <div class="row">
+        <label>الشهر<input type="month" id="lvMonth" onchange="loadLogv()" style="min-width:0"></label>
+        <label>الموظف<select id="lvWorker" onchange="loadLogv()"><option value="">كل الموظفين</option></select></label>
+        <input class="search" id="lvQ" placeholder="🔍 بحث" oninput="renderLogv()">
+        <button class="btn sec" onclick="refresh(this, loadLogv)">🔄 تحديث</button>
+        <button class="btn pri" onclick="csvLogv()">⬇️ تنزيل (Excel)</button>
+      </div>
+    </div>
+    <div class="muted">للعرض والتنزيل بس — التعديل والإلغاء من تاب «✍️ البصمات». الوقت هنا وقت البصمة نفسها زي تابات الشهور في الشيت.</div>
+    <div class="legend"><span><i style="background:#fdecec"></i>مكان مش متسجل</span><span><i style="background:#000"></i>إجازة رسمية</span><span><i style="background:#dbeafe"></i>يوم راحة أو جمعة</span><span><i style="background:#eef1f5"></i>ملغية / سطر إلغاء</span></div>
+    <div class="msg" id="lvMsg"></div>
+    <div class="tw scrollbox"><table class="mc">
+      <thead><tr><th class="srt" onclick="sortBy('logv','id')">رقم<span class="ar" data-t="logv" data-k="id">⇅</span></th><th class="srt" onclick="sortBy('logv','time')">الوقت<span class="ar" data-t="logv" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('logv','who')">الموظف<span class="ar" data-t="logv" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('logv','type')">النوع<span class="ar" data-t="logv" data-k="type">⇅</span></th><th class="srt" onclick="sortBy('logv','site')">الموقع<span class="ar" data-t="logv" data-k="site">⇅</span></th><th class="srt" onclick="sortBy('logv','dept')">القسم<span class="ar" data-t="logv" data-k="dept">⇅</span></th><th class="srt" onclick="sortBy('logv','hrs')">ساعات<span class="ar" data-t="logv" data-k="hrs">⇅</span></th><th class="srt" onclick="sortBy('logv','ot')">إضافي<span class="ar" data-t="logv" data-k="ot">⇅</span></th><th class="srt" onclick="sortBy('logv','notes')">ملاحظات<span class="ar" data-t="logv" data-k="notes">⇅</span></th></tr></thead>
+      <tbody id="logv"><tr><td colspan="9" class="muted">جاري التحميل…</td></tr></tbody>
+    </table></div>
+  </div>
+  </section>
 </div>
 
 <script>
@@ -571,6 +690,7 @@ function enter(){
   $('login').classList.add('hide'); $('revoked').classList.add('hide'); $('mail').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide');
   $('who').classList.remove('hide'); document.body.classList.add('in'); showMe(); instShow();
   initPunches(); load(); loadSites(); loadPunches(); loadReqs();
+  initTabs();   // المرحلة 9
 }
 function logout(){
   clearS(); S = null; ME = null; document.body.classList.remove('in'); $('hmenu').classList.remove('open');
@@ -923,6 +1043,7 @@ function fillWorkers(){
   $('pWorker').innerHTML = '<option value="">كل الموظفين</option>' + opts;
   $('fWorker').innerHTML = '<option value="">— اختار الموظف —</option>' + opts;
   $('pWorker').value = keep1; $('fWorker').value = keep2;
+  if (!$('pForm').classList.contains('hide')) filterFW();   // المرحلة 9
 }
 function fillSites(){
   var keep = $('fSite').value;
@@ -934,7 +1055,7 @@ function fillSites(){
 function loadPunches(){
   return api({ action: 'admin_punches', code: $('pWorker').value, from: $('pFrom').value, to: $('pTo').value }).then(function(r){
     if (!r.ok) { msg('punchMsg', r.error); return false; }
-    punches = r.rows; renderPunches();
+    punches = r.rows; renderPunches(); DCACHE = {};
   }).catch(function(){ msg('punchMsg', 'مفيش نت — دوس تحديث'); return false; });
 }
 function renderPunches(){
@@ -968,6 +1089,7 @@ function renderPunches(){
 function setType(t){
   fType = t;
   $('fIN').className = t === 'IN' ? 'on i' : ''; $('fOUT').className = t === 'OUT' ? 'on o' : '';
+  if (!$('pForm').classList.contains('hide')) filterFW();   // المرحلة 9
 }
 function chip(el){ $('fReason').value = el.textContent; $('fReason').focus(); }
 function openForm(i){
@@ -984,6 +1106,7 @@ function openForm(i){
   $('fReason').value = '';
   $('fSave').textContent = p ? '💾 حفظ التعديل' : '💾 حفظ البصمة';
   $('pForm').classList.remove('hide'); msg('punchMsg', '');
+  filterFW();   // المرحلة 9
   $('pForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
   setTimeout(function(){ (p ? $('fTime') : ($('fWorker').value ? $('fTime') : $('fWorker'))).focus(); }, 300);
 }
@@ -1033,6 +1156,7 @@ function renderReqs(){
   applySort('reqs');
   var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
   $('reqN').textContent = np; $('reqN').classList.toggle('hide', !np);
+  if ($('tbReqs')) { $('tbReqs').textContent = np; $('tbReqs').classList.toggle('hide', !np); }   // المرحلة 9
   if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="7" class="muted">مفيش طلبات 👍</td></tr>'; return; }
   $('reqs').innerHTML = reqs.map(function(q, i){
     var where = q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
@@ -1191,6 +1315,8 @@ function findNum(enter){
   var h = $('fNumHint');
   if (!t) { h.textContent = ''; h.className = 'numhint'; return; }
   var w = workers.find(function(x){ return codeNum(x.code) === Number(t); });
+  if (w && ![].some.call($('fWorker').options, function(o){ return o.value === w.code; })) {   // المرحلة 9: مش في القايمة المتفلترة
+    h.textContent = w.name + ': ' + (fType === 'OUT' ? 'مش حاضر أو انصرف بالفعل' : 'حضر بالفعل'); h.className = 'numhint bad'; return; }
   if (w) { $('fWorker').value = w.code; h.textContent = '✔ ' + w.name + (w.active ? '' : ' (متوقف)'); h.className = 'numhint';
            if (enter) $('fTime').focus(); }
   else { h.textContent = 'مفيش موظف بالرقم ده'; h.className = 'numhint bad'; }
@@ -1231,7 +1357,15 @@ var SORT = {
   sites: { data: function(){ return sites; }, k: {
     name: function(s){ return s.name; }, radius: function(s){ return Number(s.radius) || 0; },
     allow: function(s){ return Number(s.allowance) || 0; }, st: function(s){ return s.active ? 1 : 0; },
-    appr: function(s){ return s.approver ? nameOf(s.approver) : ''; } } }
+    appr: function(s){ return s.approver ? nameOf(s.approver) : ''; } } },
+  daily: { data: function(){ return daily; }, k: {   // المرحلة 9
+    n: function(x){ return x.n; }, code: function(x){ return codeNum(x.code); }, name: function(x){ return x.name; },
+    site: function(x){ return x.site || 'ي'; }, dept: function(x){ return x.dept || 'ي'; },
+    in: function(x){ return tmin(x.in_time); }, out: function(x){ return tmin(x.out_time); } } },
+  logv: { data: function(){ return logv; }, k: {
+    id: function(p){ return p.id; }, time: function(p){ return p.iso; }, who: function(p){ return p.name; }, type: function(p){ return p.type; },
+    site: function(p){ return p.place || p.site || ''; }, dept: function(p){ return p.dept || 'ي'; },
+    hrs: function(p){ return Number(p.hrs) || 0; }, ot: function(p){ return Number(p.ot) || 0; }, notes: function(p){ return String(p.notes || ''); } } }
 };
 function applySort(t){
   var st = sortState[t];
@@ -1250,7 +1384,7 @@ function applySort(t){
 function sortBy(t, k){
   var st = sortState[t];
   sortState[t] = (st && st.k === k) ? { k: k, d: -st.d } : { k: k, d: 1 };
-  ({ reqs: renderReqs, workers: render, punches: renderPunches, unk: renderUnknown, sites: renderSites })[t]();
+  ({ reqs: renderReqs, workers: render, punches: renderPunches, unk: renderUnknown, sites: renderSites, daily: renderDaily, logv: renderLogv })[t]();
 }
 
 /* ---- المرحلة 6: الزرار بيتهز لما يتداس ---- */
@@ -1354,12 +1488,316 @@ function ownAct(a, i){
   }).catch(function(){ msg('mlMsg', 'مفيش نت — جرّب تاني', false); });
 }
 
+/* ============ المرحلة 9 (13/12): التابات + الحضور اليومي + الإجازات الرسمية + السجل جوه الصفحة ============ */
+var TABS = [
+  { id: 'reqs',     t: '📋 طلبات التصاريح',    c: '#c0392b', wide: true },
+  { id: 'punches',  t: '✍️ البصمات: مراجعة وتعديل', c: '#1f9d55', wide: true },
+  { id: 'places',   t: '📍 الأماكن والمواقع',   c: '#8e44ad' },
+  { id: 'workers',  t: '👥 الموظفين',           c: '#2b6cb0' },
+  { id: 'hols',     t: '🎉 الإجازات الرسمية',   c: '#111827' },
+  { id: 'settings', t: '⚙️ الشيت والإعدادات',   c: '#5b6575' },
+  { id: 'logv',     t: '📒 السجل',              c: '#0e7490' },
+  { id: 'daily',    t: '🗓️ الحضور اليومي',      c: '#d97706' }
+];
+var TAB_ORDER = TABS.map(function(t){ return t.id; }), CUR_TAB = null, TAB_LOADED = {};
+function tabKey(){ return 'alb_tabs_' + ((ME && ME.u) || 'x'); }
+function cleanOrder(o){
+  var ids = TABS.map(function(t){ return t.id; });
+  o = (o || []).filter(function(x, i, a){ return ids.indexOf(x) >= 0 && a.indexOf(x) === i; });
+  ids.forEach(function(x){ if (o.indexOf(x) < 0) o.push(x); });
+  return o;
+}
+function renderTabs(){
+  var bar = $('tabbar');
+  bar.innerHTML = TAB_ORDER.map(function(id){
+    var t = TABS.find(function(x){ return x.id === id; });
+    return '<button type="button" class="tab' + (t.wide ? ' wide' : '') + (id === CUR_TAB ? ' on' : '') + '" data-id="' + id + '" style="background:' + t.c + '">' +
+      esc(t.t) + (id === 'reqs' ? '<span class="tb hide" id="tbReqs"></span>' : '') + '</button>';
+  }).join('');
+  [].forEach.call(bar.children, function(el){
+    el.addEventListener('pointerdown', tabDown);
+    el.addEventListener('click', function(){ if (el._noclick) return; showTab(el.getAttribute('data-id')); });
+  });
+  var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
+  if ($('tbReqs')) { $('tbReqs').textContent = np; $('tbReqs').classList.toggle('hide', !np); }
+}
+function initTabs(){
+  var local = null; try { local = JSON.parse(localStorage.getItem(tabKey()) || 'null'); } catch (e) {}
+  TAB_ORDER = cleanOrder(local || TAB_ORDER);
+  var last = null; try { last = localStorage.getItem('alb_tab'); } catch (e) {}
+  CUR_TAB = TAB_ORDER.indexOf(last) >= 0 ? last : TAB_ORDER[0];
+  renderTabs(); showTab(CUR_TAB);
+  api({ action: 'admin_tabs' }).then(function(r){                   // الترتيب المحفوظ لحسابك على السيرفر
+    if (!r || !r.ok || !r.tabs || !r.tabs.length) return;
+    var o = cleanOrder(r.tabs);
+    if (o.join() === TAB_ORDER.join()) return;
+    TAB_ORDER = o; try { localStorage.setItem(tabKey(), JSON.stringify(o)); } catch (e) {}
+    renderTabs();
+  }).catch(function(){});
+}
+function showTab(id){
+  CUR_TAB = id; try { localStorage.setItem('alb_tab', id); } catch (e) {}
+  document.querySelectorAll('.tabp').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-tab') === id); });
+  [].forEach.call($('tabbar').children, function(el){ el.classList.toggle('on', el.getAttribute('data-id') === id); });
+  var t = TABS.find(function(x){ return x.id === id; });
+  $('tabbar').style.setProperty('--tc', t ? t.c : '#12365a');
+  var on = $('tabbar').querySelector('.tab.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+  if (id === 'workers') setTimeout(fit12, 0);
+  if (!TAB_LOADED[id]) {
+    TAB_LOADED[id] = true;
+    if (id === 'daily') loadDaily();
+    if (id === 'hols') loadHols();
+    if (id === 'logv') loadLogv();
+  }
+}
+function saveTabOrder(){
+  TAB_ORDER = [].map.call($('tabbar').children, function(el){ return el.getAttribute('data-id'); });
+  try { localStorage.setItem(tabKey(), JSON.stringify(TAB_ORDER)); } catch (e) {}
+  api({ action: 'admin_tabs', tabs: TAB_ORDER }).catch(function(){});
+}
+/* السحب يمين وشمال: بالماوس على طول، وباللمس ضغطة طويلة الأول (علشان الشريط يفضل يتسحب سكرول) */
+var TAB_DRAG = false;
+function tabDown(e){
+  var el = e.currentTarget, sx = e.clientX, sy = e.clientY, touch = e.pointerType !== 'mouse', moved = false, timer = null;
+  TAB_DRAG = false;
+  if (e.button && e.button !== 0) return;
+  if (touch) timer = setTimeout(function(){ TAB_DRAG = true; el.classList.add('drag'); try { navigator.vibrate && navigator.vibrate(25); } catch (x) {} }, 380);
+  function mv(ev){
+    var dx = ev.clientX - sx, dy = ev.clientY - sy;
+    if (!TAB_DRAG) {
+      if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+      if (touch) { clearTimeout(timer); end(); return; }       // لمس من غير ضغطة طويلة ← سكرول عادي
+      TAB_DRAG = true; el.classList.add('drag');
+    }
+    if (ev.cancelable) ev.preventDefault();
+    moved = true;
+    var bar = $('tabbar'), kids = [].slice.call(bar.children);
+    for (var i = 0; i < kids.length; i++) {
+      var t = kids[i]; if (t === el) continue;
+      var r = t.getBoundingClientRect();
+      if (ev.clientX > r.left && ev.clientX < r.right) {
+        var a = kids.indexOf(el), b = kids.indexOf(t);
+        bar.insertBefore(el, a < b ? t.nextSibling : t);
+        break;
+      }
+    }
+    var br = bar.getBoundingClientRect();                         // سكرول لوحده لو وصلت للطرف
+    if (ev.clientX < br.left + 30) bar.scrollLeft -= 12; else if (ev.clientX > br.right - 30) bar.scrollLeft += 12;
+  }
+  function tm(ev){ if (TAB_DRAG && ev.cancelable) ev.preventDefault(); }
+  function up(){
+    clearTimeout(timer); end();
+    if (TAB_DRAG) {
+      el.classList.remove('drag'); TAB_DRAG = false;
+      el._noclick = true; setTimeout(function(){ el._noclick = false; }, 60);
+      if (moved) saveTabOrder();
+    }
+  }
+  function end(){
+    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up);
+    document.removeEventListener('pointercancel', up); document.removeEventListener('touchmove', tm);
+  }
+  document.addEventListener('pointermove', mv, { passive: false });
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  document.addEventListener('touchmove', tm, { passive: false });
+}
+document.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('.tab')) e.preventDefault(); });
+
+/* ---- الحضور اليومي ---- */
+var daily = [], dailyInfo = null;
+function tmin(s){   // '08:05 ص' ← دقايق (علشان الترتيب)
+  var m = String(s || '').match(/(\d{1,2}):(\d{2})\s*([صم])?/); if (!m) return 99999;
+  var h = Number(m[1]) % 12 + (m[3] === 'م' ? 12 : 0); return h * 60 + Number(m[2]);
+}
+function loadDaily(){
+  if (!$('dDate').value) $('dDate').value = cairo(new Date());
+  $('daily').innerHTML = '<tr><td colspan="7" class="muted">جاري التحميل…</td></tr>';
+  return api({ action: 'admin_daily', date: $('dDate').value, absent: $('dAbs').checked }).then(function(r){
+    if (!r.ok) { msg('dMsg', r.error); return false; }
+    msg('dMsg', ''); dailyInfo = r;
+    daily = r.rows.map(function(x, i){ x.n = i + 1; return x; });
+    renderDaily();
+  }).catch(function(){ msg('dMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function renderDaily(){
+  var r = dailyInfo; if (!r) return;
+  $('dTitle').textContent = 'الحضور اليومي — ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — الجمعة' : '') +
+    ' — حضر ' + r.count + (r.at ? ' (لحد ' + r.at + ')' : '');
+  applySort('daily');
+  if (!daily.length) { $('daily').innerHTML = '<tr><td colspan="7" class="muted">محدش بصم في اليوم ده</td></tr>'; return; }
+  $('daily').innerHTML = daily.map(function(x, i){
+    var tag = function(t){ return t ? '<span class="tg">⏳ ' + esc(t) + '</span>' : ''; };
+    return '<tr class="' + (x.color ? 'c-' + x.color : '') + '"' + (x.why && x.why.length ? ' title="' + esc(x.why.join(' — ')) + '"' : '') + '>' +
+      '<td class="nw">' + (i + 1) + '</td><td class="nw">' + esc(x.code) + '</td>' +
+      '<td class="nw">' + esc(x.name) + (x.absent ? ' <span class="tg">' + esc(x.absent) + '</span>' : '') + '</td>' +
+      '<td>' + esc(x.site || '') + (x.site_out ? '<span class="tg">انصرف من: ' + esc(x.site_out) + '</span>' : '') + '</td>' +
+      '<td class="nw">' + esc(x.dept || '') + '</td>' +
+      '<td class="nw">' + esc(x.in_time || '') + tag(x.in_tag) + '</td>' +
+      '<td class="nw">' + esc(x.out_time || '') + tag(x.out_tag) + '</td></tr>';
+  }).join('');
+}
+function printDaily(){
+  if (!dailyInfo) { msg('dMsg', 'استنى البيانات تحمّل الأول'); return; }
+  window.print();
+}
+
+/* ---- الإجازات والأعياد الرسمية ---- */
+var hols = [], holEdit = null;
+function loadHols(){
+  return api({ action: 'admin_hols' }).then(function(r){
+    if (!r.ok) { msg('hMsg', r.error); return false; }
+    hols = r.rows || []; renderHols();
+  }).catch(function(){ msg('hMsg', 'مفيش نت — جرّب تاني'); return false; });
+}
+function dmy3(y){ return y ? y.slice(8, 10) + '/' + y.slice(5, 7) + '/' + y.slice(0, 4) : ''; }
+function renderHols(){
+  if (!hols.length) { $('hols').innerHTML = '<tr><td colspan="5" class="muted">لسه مفيش إجازات رسمية متسجلة</td></tr>'; return; }
+  $('hols').innerHTML = hols.slice().sort(function(a, b){ return a.from < b.from ? -1 : 1; }).map(function(h){
+    var n = Math.round((new Date(h.to) - new Date(h.from)) / 86400000) + 1;
+    return '<tr><td><b>' + esc(h.name) + '</b></td><td class="nw">' + dmy3(h.from) + '</td><td class="nw">' + (h.to !== h.from ? dmy3(h.to) : '—') + '</td>' +
+      '<td class="nw">' + n + '</td><td class="nw"><div class="acts"><button class="btn sec sm" onclick="editHol(' + h.id + ')">✏️ تعديل</button>' +
+      '<button class="btn sec sm" onclick="delHol(' + h.id + ')">🗑️ حذف</button></div></td></tr>';
+  }).join('');
+}
+function resetHol(){
+  holEdit = null; $('hName').value = ''; $('hFrom').value = ''; $('hTo').value = '';
+  $('hSave').textContent = '➕ إضافة'; $('hCancel').classList.add('hide');
+}
+function editHol(id){
+  var h = hols.find(function(x){ return x.id === id; }); if (!h) return;
+  holEdit = id; $('hName').value = h.name; $('hFrom').value = h.from; $('hTo').value = h.to !== h.from ? h.to : '';
+  $('hSave').textContent = '💾 حفظ التعديل'; $('hCancel').classList.remove('hide'); $('hName').focus();
+}
+function saveHol(){
+  var b = { action: 'admin_hol_save', id: holEdit || '', name: $('hName').value.trim(), from: $('hFrom').value, to: $('hTo').value || $('hFrom').value };
+  if (b.name.length < 2) { msg('hMsg', 'اكتب اسم الإجازة أو العيد'); $('hName').focus(); return; }
+  if (!b.from) { msg('hMsg', 'اختار «من يوم»'); return; }
+  if (b.to < b.from) { msg('hMsg', '«لحد يوم» لازم يبقى بعد «من يوم» أو نفسه'); return; }
+  $('hSave').disabled = true; msg('hMsg', 'جاري الحفظ وتعليم البصمات…', true);
+  api(b).then(function(r){
+    $('hSave').disabled = false;
+    if (!r.ok) { msg('hMsg', r.error); return; }
+    hols = r.rows || []; renderHols();
+    msg('hMsg', (holEdit ? 'اتعدلت ✔ ' : 'اتضافت ✔ ') + b.name, true);
+    resetHol(); DCACHE = {}; TAB_LOADED.daily = TAB_LOADED.logv = false;
+  }).catch(function(){ $('hSave').disabled = false; msg('hMsg', 'مفيش نت — جرّب تاني'); });
+}
+function delHol(id){
+  var h = hols.find(function(x){ return x.id === id; }); if (!h) return;
+  if (!confirm('حذف «' + h.name + '» من الإجازات الرسمية؟\nالبصمات اللي في الأيام دي هتتشال منها علامة «إجازة رسمية».')) return;
+  msg('hMsg', 'جاري الحذف…', true);
+  api({ action: 'admin_hol_del', id: id }).then(function(r){
+    if (!r.ok) { msg('hMsg', r.error); return; }
+    hols = r.rows || []; renderHols(); msg('hMsg', 'اتحذفت ✔', true);
+    if (holEdit === id) resetHol();
+    DCACHE = {}; TAB_LOADED.daily = TAB_LOADED.logv = false;
+  }).catch(function(){ msg('hMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* ---- السجل جوه الصفحة (عرض وتنزيل بس) ---- */
+var logv = [], logvMore = false;
+function loadLogv(){
+  if (!$('lvMonth').value) $('lvMonth').value = cairo(new Date()).slice(0, 7);
+  var keep = $('lvWorker').value;
+  $('lvWorker').innerHTML = '<option value="">كل الموظفين</option>' + workers.slice().sort(function(a, b){ return codeNum(a.code) - codeNum(b.code); }).map(function(w){
+    return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + '</option>'; }).join('');
+  $('lvWorker').value = keep;
+  $('logv').innerHTML = '<tr><td colspan="9" class="muted">جاري التحميل…</td></tr>';
+  return api({ action: 'admin_logview', month: $('lvMonth').value, code: $('lvWorker').value }).then(function(r){
+    if (!r.ok) { msg('lvMsg', r.error); return false; }
+    msg('lvMsg', r.more ? 'الشهر ده فيه أكتر من 3000 سطر — ظاهر آخر 3000 بس. اختار موظف علشان تشوف كله.' : '', false);
+    logv = r.rows || []; logvMore = !!r.more; renderLogv();
+  }).catch(function(){ msg('lvMsg', 'مفيش نت — دوس تحديث'); return false; });
+}
+function lvList(){
+  var q = $('lvQ').value.trim();
+  return !q ? logv : logv.filter(function(p){ return (p.name + ' ' + p.code + ' ' + p.site + ' ' + p.place + ' ' + p.notes + ' ' + p.id).indexOf(q) >= 0; });
+}
+function lvType(p){ return p.type === 'IN' ? 'حضور' : p.type === 'OUT' ? 'انصراف' : p.type === 'REST' ? 'راحة' : p.type; }
+function renderLogv(){
+  applySort('logv');
+  var list = lvList();
+  $('lvCount').textContent = list.length;
+  if (!list.length) { $('logv').innerHTML = '<tr><td colspan="9" class="muted">مفيش بصمات في الشهر ده</td></tr>'; return; }
+  $('logv').innerHTML = list.map(function(p){
+    var cx = p.status === 'ملغي', cr = p.status === 'إلغاء';
+    var red = !cx && !cr && (p.type === 'IN' || p.type === 'OUT') && (p.out_site || (!p.site && !!p.place));
+    var cls = cx ? 'cx' : cr ? 'cxrow' : red ? 'c-red' : p.hol ? 'c-black' : p.rest || p.type === 'REST' ? 'c-blue' : '';
+    var where = p.place ? '<span class="' + (red ? '' : 'wplace') + '">' + esc(p.place) + '</span>' + (p.site ? '<span class="tg">أقرب موقع: ' + esc(p.site) + '</span>' : '') : esc(p.site || '');
+    var notes = String(p.notes || '').split('، ').filter(function(x){ return x; }).join('، ');
+    return '<tr class="' + cls + '"><td class="nw" data-l="رقم">' + esc(p.id) + '</td>' +
+      '<td class="nw" data-l="الوقت">' + (p.day ? '<span class="wd">' + esc(p.day) + '</span> ' : '') + esc(p.time) + '</td>' +
+      '<td class="nw" data-l="الموظف">' + esc(p.name) + ' <span class="muted">(' + esc(p.code) + ')</span></td>' +
+      '<td class="nw" data-l="النوع">' + (cr ? '🚫 إلغاء' : esc(lvType(p))) + (p.brk ? ' <span class="tg">اشتغل ساعة الراحة</span>' : '') + '</td>' +
+      '<td data-l="الموقع">' + (where || '<span class="muted">—</span>') + '</td>' +
+      '<td class="nw" data-l="القسم">' + esc(p.dept || '') + '</td>' +
+      '<td class="nw" data-l="ساعات">' + esc(p.hrs === '' || p.hrs == null ? '' : p.hrs) + '</td>' +
+      '<td class="nw" data-l="إضافي">' + esc(p.ot === '' || p.ot == null ? '' : p.ot) + '</td>' +
+      '<td data-l="ملاحظات"><div>' + esc(notes) + (p.review ? '<div class="rv">' + esc(p.review) + '</div>' : '') + '</div></td></tr>';
+  }).join('');
+}
+function csvLogv(){
+  var list = lvList();
+  if (!list.length) { msg('lvMsg', 'مفيش حاجة تتنزل'); return; }
+  var head = ['رقم', 'الوقت', 'اليوم', 'الكود', 'الاسم', 'النوع', 'الموقع', 'المكان حسب الموظف', 'القسم', 'الحالة', 'ساعات', 'إضافي', 'علاوة اليوم', 'ملاحظات', 'مراجعة'];
+  var q = function(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var rows = list.map(function(p){
+    return [p.id, p.time, p.day, p.code, p.name, lvType(p), p.site, p.place, p.dept, p.status, p.hrs, p.ot, p.alw, p.notes, p.review].map(q).join(',');
+  });
+  var blob = new Blob(['﻿' + [head.join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'سجل حضور البراق ' + $('lvMonth').value + ($('lvWorker').value ? ' ' + $('lvWorker').value : '') + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ---- التعديل اليدوي: الحضور ← اللي لسه ماحضرش بس، والانصراف ← الحاضرين اللي لسه ماانصرفوش بس ---- */
+var DCACHE = {};
+function filterFW(){
+  var el = $('fWorker'), hint = $('fwHint');
+  var all = workers.slice().sort(function(a, b){ return (b.active - a.active) || (codeNum(a.code) - codeNum(b.code)); });
+  var keep = el.value, d = $('fDate').value;
+  var fill = function(list, txt){
+    el.innerHTML = '<option value="">— اختار الموظف —</option>' + list.map(function(w){
+      return '<option value="' + esc(w.code) + '">' + esc(w.code + ' — ' + w.name) + (w.active ? '' : ' (متوقف)') + '</option>'; }).join('');
+    el.value = list.some(function(w){ return w.code === keep; }) ? keep : '';
+    hint.textContent = txt || ''; syncNum();
+  };
+  if (editId || !fType || !d) { fill(all, editId ? '' : 'اختار «حضور» أو «انصراف» والتاريخ علشان القايمة تتفلتر'); return; }
+  var go = function(r){
+    if ($('fDate').value !== d || $('pForm').classList.contains('hide')) return;
+    var by = {}; (r.rows || []).forEach(function(x){ by[x.code] = x; });
+    var list = fType === 'IN'
+      ? all.filter(function(w){ return w.active && !(by[w.code] && by[w.code].in_ok); })
+      : all.filter(function(w){ return by[w.code] && by[w.code].in_ok && !by[w.code].out_ok; });
+    fill(list, (fType === 'IN' ? 'اللي لسه ماحضرش يوم ' : 'الحاضرين اللي لسه ماانصرفوش يوم ') + d.slice(8, 10) + '/' + d.slice(5, 7) + ': ' + list.length);
+  };
+  if (DCACHE[d]) { go(DCACHE[d]); return; }
+  hint.textContent = 'جاري تحميل حضور اليوم ده…';
+  api({ action: 'admin_daily', date: d }).then(function(r){ if (r && r.ok) { DCACHE[d] = r; go(r); } else fill(all, ''); })
+    .catch(function(){ fill(all, 'مفيش نت — القايمة كاملة'); });
+}
+
 /* معاينة الشكل بس (?demo=1): بيانات وهمية جوه المتصفح، مبيكلمش السيرفر خالص */
 if (QP.get('demo') === '1') {
   post = function(b){
     var W = []; for (var i = 1; i <= 15; i++) W.push({ code: 'E-' + ('00' + i).slice(-3), name: 'موظف تجربة رقم ' + i, phone: '2010000000' + (i % 10), active: true, approver: i === 2, last: i % 3 ? { type: i % 2 ? 'IN' : 'OUT', time: '13/12 08:0' + (i % 10) } : null, link: 'https://example.com' });
     var R = { admin_me: { ok: true, name: 'تجربة عرض الشكل', u: 'demo', email: '' }, admin_list: { ok: true, workers: W, ctl_phone: '' },
-              admin_backups: { ok: true, rows: [{ id: 'x', when: '13/12/2026 09:00 ص', kind: 'قبل التصفير', by: 'تجربة' }] } };
+              admin_backups: { ok: true, rows: [{ id: 'x', when: '13/12/2026 09:00 ص', kind: 'قبل التصفير', by: 'تجربة' }] },
+              admin_tabs: { ok: true, tabs: null },
+              admin_hols: { ok: true, rows: [{ id: 1, name: 'عيد الميلاد المجيد', from: '2027-01-07', to: '2027-01-07' }, { id: 2, name: 'عيد الفطر', from: '2027-03-09', to: '2027-03-11' }] },
+              admin_daily: { ok: true, date: '2026-12-13', day: 'الأحد', dmy: '13/12/2026', off: false, hol: '', count: 5, at: '07:45 م', rows: [
+                { code: 'E-001', name: 'موظف تجربة رقم 1', dept: 'المقاولات', site: 'مستشفى المعادي', site_out: '', in_time: '08:02 ص', in_tag: '', out_time: '04:50 م', out_tag: '', in_ok: true, out_ok: true, color: '', why: [] },
+                { code: 'E-002', name: 'موظف تجربة رقم 2', dept: 'السائقين', site: '📍 مخزن العبور', site_out: '', in_time: '08:10 ص', in_tag: '', out_time: '', out_tag: '', in_ok: true, out_ok: false, color: 'red', why: ['مكان مش متسجل'] },
+                { code: 'E-003', name: 'موظف تجربة رقم 3', dept: 'الإدارة', site: 'المكتب', site_out: '', in_time: '09:40 ص', in_tag: 'مستني تصريح', out_time: '', out_tag: '', in_ok: false, out_ok: false, color: 'yellow', why: ['تصريح مستني'] },
+                { code: 'E-004', name: 'موظف تجربة رقم 4', dept: 'الصاج والجريلات', site: 'الورشة', site_out: '', in_time: '08:00 ص', in_tag: '', out_time: '05:00 م', out_tag: '', in_ok: true, out_ok: true, color: 'black', why: ['إجازة رسمية'] },
+                { code: 'E-005', name: 'موظف تجربة رقم 5', dept: 'المقاولات', site: 'مستشفى المعادي', site_out: 'الورشة', in_time: '08:05 ص', in_tag: '', out_time: '06:00 م', out_tag: '', in_ok: true, out_ok: true, color: 'blue', why: ['يوم راحة'] }] },
+              admin_logview: { ok: true, month: '2026-12', rows: [
+                { id: 101, iso: '2026-12-13T06:02:00Z', time: '13/12 08:02 ص', day: 'الأحد', code: 'E-001', name: 'موظف تجربة رقم 1', type: 'IN', site: 'مستشفى المعادي', place: '', out_site: false, dept: 'المقاولات', status: '', notes: '', review: '', rest: false, hol: false, brk: false, hrs: '', ot: '' },
+                { id: 102, iso: '2026-12-13T06:10:00Z', time: '13/12 08:10 ص', day: 'الأحد', code: 'E-002', name: 'موظف تجربة رقم 2', type: 'IN', site: '', place: 'مخزن العبور', out_site: false, dept: 'السائقين', status: '', notes: 'بتصريح', review: '', rest: false, hol: false, brk: false, hrs: '', ot: '' },
+                { id: 103, iso: '2026-12-13T14:50:00Z', time: '13/12 04:50 م', day: 'الأحد', code: 'E-001', name: 'موظف تجربة رقم 1', type: 'OUT', site: 'مستشفى المعادي', place: '', out_site: false, dept: 'المقاولات', status: '', notes: 'إجازة رسمية', review: '', rest: true, hol: true, brk: true, hrs: 8, ot: 0.83 },
+                { id: 104, iso: '2026-12-13T15:00:00Z', time: '13/12 05:00 م', day: 'الأحد', code: 'E-004', name: 'موظف تجربة رقم 4', type: 'OUT', site: 'الورشة', place: '', out_site: false, dept: 'الصاج والجريلات', status: 'ملغي', notes: 'يدوي', review: 'إلغاء — تجربة', rest: false, hol: false, brk: false, hrs: '', ot: '' }] } };
     return Promise.resolve(R[b.action] || { ok: true, rows: [], sites: [] });
   };
   try { sessionStorage.setItem('alb_s', 'demo'); sessionStorage.removeItem('alb_me'); } catch (e) {}
