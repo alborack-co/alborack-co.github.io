@@ -423,7 +423,7 @@
     </div>
     <div class="muted" style="margin-bottom:10px">العلاوة بتتسجل مع كل بصمة وقت ما تتعمل. لو غيّرت النسبة، البصمات القديمة بتفضل بنسبتها القديمة.</div>
     <div class="msg" id="sitesMsg"></div>
-    <div class="tw"><table>
+    <div class="tw scrollbox"><table>
       <thead><tr><th class="srt" onclick="sortBy('sites','name')">الموقع<span class="ar" data-t="sites" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('sites','radius')">نصف القطر<span class="ar" data-t="sites" data-k="radius">⇅</span></th><th class="srt" onclick="sortBy('sites','allow')">علاوة على الأجر %<span class="ar" data-t="sites" data-k="allow">⇅</span></th><th class="srt" onclick="sortBy('sites','st')">الحالة<span class="ar" data-t="sites" data-k="st">⇅</span></th><th class="srt" onclick="sortBy('sites','appr')">مصرح الموقع<span class="ar" data-t="sites" data-k="appr">⇅</span></th><th>على الخريطة</th><th></th></tr></thead>
       <tbody id="sites"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
@@ -853,15 +853,23 @@ function render(){
   }).join('');
   fit12();
 }
-/* إطار الموظفين: 12 صف وبعد كده سكرول */
-function fit12(){
-  var b = $('wbox'); if (!b) return;
-  var rows = b.querySelectorAll('tbody tr'), th = b.querySelector('thead');
-  if (rows.length <= 12 || !th.offsetHeight) { b.style.maxHeight = rows.length <= 12 ? 'none' : ''; return; }
-  var h = th.offsetHeight; for (var i = 0; i < 12; i++) h += rows[i].offsetHeight;
-  b.style.maxHeight = (h + 2) + 'px';
+/* 13/12: كل جدول بيملا الشاشة لحد تحت، والزيادة بسكرول جوه الجدول (كان: الموظفين 12 صف والباقي 380 بكسل) */
+function fit12(){ fitBoxes(); }
+function fitBoxes(){
+  var vh = window.innerHeight || document.documentElement.clientHeight, bar = $('tabbar');
+  var barH = bar && bar.offsetHeight ? bar.offsetHeight : 0;
+  document.querySelectorAll('#app .scrollbox').forEach(function(b){
+    if (!b.offsetParent) return;                                   // في تاب مقفول
+    var top = b.getBoundingClientRect().top + (window.pageYOffset || 0);
+    var h = vh - top - 16;                                         // من مكانه لحد آخر الشاشة
+    if (h < vh * 0.6) h = vh - barH - 24;                          // تحت كلام كتير: يملا الشاشة لما تنزل له
+    b.style.maxHeight = Math.max(300, Math.round(h)) + 'px';
+  });
 }
-window.addEventListener('resize', function(){ fit12(); });
+var FIT_T = null;
+function fitSoon(){ clearTimeout(FIT_T); FIT_T = setTimeout(fitBoxes, 60); }
+try { new MutationObserver(fitSoon).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
+window.addEventListener('resize', function(){ fitSoon(); });
 
 function resetDev(i){
   var w = workers[i];
@@ -1542,7 +1550,7 @@ function showTab(id){
   var t = TABS.find(function(x){ return x.id === id; });
   $('tabbar').style.setProperty('--tc', t ? t.c : '#12365a');
   var on = $('tabbar').querySelector('.tab.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
-  if (id === 'workers') setTimeout(fit12, 0);
+  setTimeout(fitBoxes, 0);
   if (!TAB_LOADED[id]) {
     TAB_LOADED[id] = true;
     if (id === 'daily') loadDaily();
