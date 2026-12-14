@@ -320,6 +320,20 @@
     th, tr[class^="c-"] td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .tabp:not(.on) { display: none !important; }
     th .ar { display: none; }
+    /* 3ب: طباعة جدول مضغوط بدل الكروت */
+    .msort, .tabtools, .help > summary, #dX { display: none !important; }
+    html, body, #app, .tabp { background: #fff !important; }
+    body::before { content: 'حضور البراق'; display: block; font-size: 12px; color: #6b7280; margin-bottom: 2px; }
+    .legend i, tr[class] td, .pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .legend { font-size: 10px; margin: 2px 0 6px; }
+    .legend i { width: 11px; height: 11px; }
+    h2 { font-size: 15px !important; margin: 2px 0 4px !important; }
+    table { font-size: 10.5px; width: 100%; }
+    th, td { padding: 3px 5px !important; }
+    th { font-size: 10.5px; }
+    tr { page-break-inside: avoid; }
+    .tg { font-size: 9px; }
+    .hint { font-size: 10px; padding: 4px 6px; }
   }
 </style>
 </head>
@@ -1870,7 +1884,20 @@ function csvReport(){
   a.download = 'تقرير حضور البراق ' + $('rpMonth').value + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
-function printReport(){ if (!reportInfo) { msg('rpMsg', 'استنى التقرير يتحسب الأول'); return; } window.print(); }
+function printReport(){ if (!reportInfo) { msg('rpMsg', 'استنى التقرير يتحسب الأول'); return; } printAs('landscape'); }
+/* 3ب: الطباعة جدول (مش كروت الموبايل) — بنشيل «mc» من الجداول وقت الطباعة، واتجاه الورقة حسب التقرير */
+function printAs(dir){
+  var st = $('pageDir'); if (!st) { st = document.createElement('style'); st.id = 'pageDir'; document.head.appendChild(st); }
+  st.textContent = '@page { size: A4 ' + (dir || 'portrait') + '; margin: 10mm; }';
+  window.print();
+}
+window.addEventListener('beforeprint', function(){
+  document.querySelectorAll('table.mc').forEach(function(t){ t.classList.remove('mc'); t.classList.add('mc-p'); });
+});
+window.addEventListener('afterprint', function(){
+  document.querySelectorAll('table.mc-p').forEach(function(t){ t.classList.remove('mc-p'); t.classList.add('mc'); });
+  var st = $('pageDir'); if (st) st.textContent = '';
+});
 
 /* ============ 1ب (13/12): نوافذ جوه الصفحة + الشرح ورا «؟» + كروت الموبايل + الدخول من التطبيق ============ */
 function ask(o){
@@ -2158,7 +2185,7 @@ function shCols(tbodyId, on){
 }
 function printDaily(){
   if (!dailyInfo) { msg('dMsg', 'استنى البيانات تحمّل الأول'); return; }
-  window.print();
+  printAs('portrait');
 }
 
 /* ---- الإجازات والأعياد الرسمية ---- */
