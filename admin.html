@@ -690,7 +690,7 @@
     <div class="row noprint" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">🗓️ الحضور اليومي</h2>
       <div class="row">
-        <label>اليوم<span class="dwrap"><input type="date" id="dDate" onchange="FROM_CAL=false;loadDaily()" style="min-width:0"><button type="button" class="dx hide" id="dX" onclick="dailyClear()" title="رجوع للنهارده">✕</button></span></label>
+        <label>اليوم<span class="dwrap"><input type="date" id="dDate" onchange="FROM_CAL=false;loadDaily()" style="min-width:0"><button type="button" class="dx" id="dX" onclick="dailyClear()" title="رجوع للتقويم (أو للنهارده لو انت على يوم تاني)">✕</button></span></label>
         <label class="opt"><input type="checkbox" id="dAbs" onchange="loadDaily()"> اعرض اللي مبصموش</label>
         <button class="btn pri" onclick="printDaily()">🖨️ طباعة</button>
       </div>
@@ -1473,9 +1473,9 @@ var FROM_CAL = false;
 function calOpen(ymd){ $('dDate').value = ymd; FROM_CAL = true; TAB_LOADED.daily = false; goTab('daily'); }
 /* 3ب: ✕ جنب التاريخ — يرجّع النهارده، ولو جاي من التقويم يرجّعلك التقويم */
 function dailyClear(){
-  $('dDate').value = cairo(new Date());
-  var back = FROM_CAL; FROM_CAL = false;
-  if (back) { TAB_LOADED.daily = false; goTab('cal'); } else loadDaily();
+  var today = cairo(new Date()), back = FROM_CAL || $('dDate').value === today;
+  $('dDate').value = today; FROM_CAL = false;
+  if (back) { TAB_LOADED.daily = false; goTab('cal'); } else loadDaily();   // من التقويم أو على النهارده ← التقويم، غير كده ← النهارده
 }
 
 /* 3ب: زرار تحديث واحد فوق — بيحدّث كل اللي في التاب المفتوح */
@@ -2124,7 +2124,7 @@ function tmin(s){   // '08:05 ص' ← دقايق (علشان الترتيب)
 }
 function loadDaily(){
   if (!$('dDate').value) $('dDate').value = cairo(new Date());
-  $('dX').classList.toggle('hide', !FROM_CAL && $('dDate').value === cairo(new Date()));   // 3ب: ✕ لما جاي من التقويم أو التاريخ مش النهارده
+  $('dX').classList.remove('hide');   // 3ب: ✕ ظاهر دايمًا
   $('daily').innerHTML = '<tr><td colspan="7" class="muted">جاري التحميل…</td></tr>';
   return api({ action: 'admin_daily', date: $('dDate').value, absent: $('dAbs').checked }).then(function(r){
     if (!r.ok) { msg('dMsg', r.error); return false; }
