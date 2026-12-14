@@ -97,11 +97,11 @@
   input.num { min-width: 0; width: 110px; direction: ltr; text-align: center; }
   .numhint { font-size: 12px; color: #146c3c; min-height: 16px; }
   .numhint.bad { color: #b42318; }
-  /* 3ب: زرار التحديث الموحد فوق */
-  #refAll { margin-inline-start: auto; font-weight: bold; }
-  #refAll + #menuBtn { margin-inline-start: 0; }
-  #refAll.done { background: #1f9d55; border-color: #1f9d55; }
-  @media (max-width: 760px) { #refAll .rl { display: none; } }
+  /* 3ب: زرار التحديث الموحد (تحت التابات على الشمال) + إخفاء الكل في تاب التصاريح */
+  .tabtools { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin: 10px 0 12px; }
+  .tabtools .btn { min-width: 150px; }
+  #refAll.done { background: #1f9d55; color: #fff; }
+  td.hidec { text-align: left; width: 1%; white-space: nowrap; }
   /* 3ب: إعدادات الشركة */
   .setsec { border-top: 1px solid #eef1f5; padding-top: 14px; margin-top: 14px; }
   .setsec h3 { font-size: 15px; color: #12365a; margin: 0 0 10px; }
@@ -294,7 +294,6 @@
   <img src="upload-41a549e2d55fbdb0.png" alt="">
   <h1>شاشة المتحكم — حضور البراق</h1>
   <button id="backApp" class="hide" onclick="location.href='index.html'">↩ التطبيق</button>
-  <button id="refAll" class="hide" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 <span class="rl">تحديث</span></button>
   <button id="menuBtn" onclick="toggleMenu(event)" aria-label="القايمة">☰</button>
   <div id="hmenu" class="hmenu">
     <span id="who" class="hide"></span>
@@ -381,6 +380,7 @@
 
 <div id="app" class="wrap hide">
   <div class="tabbar" id="tabbar"></div>
+  <div class="tabtools noprint"><button class="btn sec" id="refAll" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 تحديث</button><button class="btn sec hide" id="hideAll" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button></div>
   <div class="tabhint">اسحب أي تاب يمين أو شمال علشان تغيّر الترتيب (على الموبايل: ضغطة طويلة وبعدين اسحب) — الترتيب بيتحفظ لحسابك.</div>
   <div id="emHint" class="hint hide"><button class="x" onclick="hideEmHint()" aria-label="إخفاء">✕</button>📧 ضيف إيميل جوجل بتاعك من كارت «👥 حسابات المتحكمين» تحت — هو اللي هيتفتحلك بيه السجل على Drive.</div>
   <section class="tabp" data-tab="reqs">
@@ -388,7 +388,6 @@
   <div class="card rcard">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">📋 طلبات التصاريح <span class="n hide" id="reqN"></span></h2>
-      <button class="btn sec" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button>
     </div>
     <div class="row" style="margin-bottom:10px">
       <label>📱 موبايل المتحكم (الموظفين بيبعتوله تنبيه واتساب بطلباتهم)<input id="ctlPhone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right;min-width:200px" onkeydown="if(event.key==='Enter')saveCtlPhone()"></label>
@@ -397,8 +396,8 @@
     <div class="muted" style="margin-bottom:10px"><span id="rulesA">المواعيد: حضور 8:00–9:03، انصراف 4:45–8:00 م، الجمعة إجازة (حضور الجمعة محتاج تصريح، وانصرافها مش محتاج إلا بعد 8 م، وشغل يوم الراحة بيتلوّن أزرق في السجل).</span> البصمة من مكان مش متسجل بتبقى طلب للمتحكم. الطلب المستني مبيوقفش الموظف — يقدر يبصم انصراف عادي والتصريح يتعمل في أي وقت. طلبات «🌴 راحة» بتيجي للمتحكم بس، والموافقة بتسجل يوم راحة في السجل لكل يوم. بره كده البصمة بتبقى طلب لحد ما مسؤول (✔ في عمود «مسؤول تصاريح» تحت) أو المتحكم يقرر. الطلب بيروح لمسؤول الموقع اللي الموظف بصم فيه (بتختاره من جدول المواقع تحت)، وبره المواقع أو موقع من غير مسؤول ← للمتحكم بس. الموافقة بتتسجل بوقت الطلب. <span id="rulesB">الرفض: حضور بدري ← 8:00، تأخير ← بوقته + «تأخير مرفوض»، سهر بعد 8 م ← 8:00 م، انصراف بدري أو جمعة ← مبيتسجلش.</span> اسمك بيتسجل مع أي قرار أوتوماتيك من حسابك.</div>
     <div class="msg" id="reqMsg"></div>
     <div class="tw scrollbox"><table>
-      <thead><tr><th class="srt" onclick="sortBy('reqs','id')">رقم<span class="ar" data-t="reqs" data-k="id">⇅</span></th><th class="srt" onclick="sortBy('reqs','time')">الوقت<span class="ar" data-t="reqs" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('reqs','who')">الموظف<span class="ar" data-t="reqs" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('reqs','kind')">الطلب<span class="ar" data-t="reqs" data-k="kind">⇅</span></th><th class="srt" onclick="sortBy('reqs','why')">السبب<span class="ar" data-t="reqs" data-k="why">⇅</span></th><th class="srt" onclick="sortBy('reqs','place')">المكان<span class="ar" data-t="reqs" data-k="place">⇅</span></th><th class="srt" onclick="sortBy('reqs','st')">القرار<span class="ar" data-t="reqs" data-k="st">⇅</span></th></tr></thead>
-      <tbody id="reqs"><tr><td colspan="7" class="muted">جاري التحميل…</td></tr></tbody>
+      <thead><tr><th class="srt" onclick="sortBy('reqs','id')">رقم<span class="ar" data-t="reqs" data-k="id">⇅</span></th><th class="srt" onclick="sortBy('reqs','time')">الوقت<span class="ar" data-t="reqs" data-k="time">⇅</span></th><th class="srt" onclick="sortBy('reqs','who')">الموظف<span class="ar" data-t="reqs" data-k="who">⇅</span></th><th class="srt" onclick="sortBy('reqs','kind')">الطلب<span class="ar" data-t="reqs" data-k="kind">⇅</span></th><th class="srt" onclick="sortBy('reqs','why')">السبب<span class="ar" data-t="reqs" data-k="why">⇅</span></th><th class="srt" onclick="sortBy('reqs','place')">المكان<span class="ar" data-t="reqs" data-k="place">⇅</span></th><th class="srt" onclick="sortBy('reqs','st')">القرار<span class="ar" data-t="reqs" data-k="st">⇅</span></th><th></th></tr></thead>
+      <tbody id="reqs"><tr><td colspan="8" class="muted">جاري التحميل…</td></tr></tbody>
     </table></div>
   </div>
 
@@ -828,7 +827,7 @@ function chpw(){
   }).catch(function(){ msg('cMsg', 'مفيش نت'); });
 }
 function enter(){
-  $('login').classList.add('hide'); $('revoked').classList.add('hide'); $('mail').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); $('refAll').classList.remove('hide');
+  $('login').classList.add('hide'); $('revoked').classList.add('hide'); $('mail').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide');
   $('who').classList.remove('hide'); document.body.classList.add('in'); showMe(); instShow();
   initPunches(); load(); loadSites(); loadPunches(); loadReqs();
   initTabs();   // المرحلة 9
@@ -1317,15 +1316,15 @@ function renderReqs(){
   var np = reqs.filter(function(q){ return q.status === 'مستني'; }).length;
   $('reqN').textContent = np; $('reqN').classList.toggle('hide', !np);
   if ($('tbReqs')) { $('tbReqs').textContent = np; $('tbReqs').classList.toggle('hide', !np); }   // المرحلة 9
-  if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="7" class="muted">مفيش طلبات 👍</td></tr>'; return; }
+  if (!reqs.length) { $('reqs').innerHTML = '<tr><td colspan="8" class="muted">مفيش طلبات 👍</td></tr>'; return; }
   $('reqs').innerHTML = reqs.map(function(q, i){
     var where = q.place ? '<span class="wplace">' + esc(q.place) + '</span>' : (q.site ? esc(q.site) : '<span class="muted">—</span>');
     if (q.lat !== '' && q.lat != null) where += ' <a href="' + mapUrl(q.lat, q.lng) + '" target="_blank" rel="noopener">🗺️</a>';
     var dec = q.status === 'مستني'
       ? '<div class="acts"><button class="btn sm yes" onclick="decideA(' + i + ',\'approve\')">✔ موافقة</button><button class="btn sm no" onclick="decideA(' + i + ',\'reject\')">✖ رفض</button></div>'
       : '<span class="pill ' + (q.status === 'موافق' ? 'in' : 'out') + '">' + esc(q.status) + '</span> <span class="muted">' + esc(q.by) + ' — ' + esc(q.decided) +
-        (q.note ? ' — ' + esc(q.note) : '') + (q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>' +
-        ' <button class="btn sec sm" onclick="reqHide(' + i + ')" title="يشيله من الشاشة بس — بيفضل في الشيت">✖ إخفاء</button>';
+        (q.note ? ' — ' + esc(q.note) : '') + (q.log_id !== '' ? ' — سطر ' + esc(q.log_id) : ' — متسجلش') + '</span>';
+    var hid = q.status === 'مستني' ? '' : '<button class="btn sec sm" onclick="reqHide(' + i + ')" title="يشيله من الشاشة بس — بيفضل في الشيت">✖ إخفاء</button>';
     return '<tr' + (q.status === 'مستني' ? '' : ' class="stopped"') + '><td class="nw">' + esc(q.id) + '</td><td class="nw">' + esc(q.time) + '</td>' +
       '<td class="nw">' + esc(q.name) + ' <span class="muted">(' + esc(q.code) + ')</span></td>' +
       '<td class="nw">' + (q.type === 'REST'
@@ -1333,7 +1332,7 @@ function renderReqs(){
           : '<span class="pill ' + (q.type === 'IN' ? 'in">حضور' : 'out">انصراف') + '</span> <span class="kind">' + esc(q.kind) + '</span>') +
         (q.proxy ? '<div class="muted" style="margin-top:4px">بصمة بواسطة ' + esc(nameOf(q.proxy)) + '</div>' : '') +
         (q.status === 'مستني' ? '<div class="muted" style="margin-top:4px">رايح لـ: ' + (q.to ? esc(q.to.name) : 'المتحكم بس') + '</div>' : '') + '</td>' +
-      '<td><span class="why">' + esc(q.reason) + '</span></td><td>' + where + '</td><td>' + dec + '</td></tr>';
+      '<td><span class="why">' + esc(q.reason) + '</span></td><td>' + where + '</td><td>' + dec + '</td><td class="hidec">' + hid + '</td></tr>';
   }).join('');
 }
 function restRange(q){
@@ -1940,6 +1939,7 @@ function initTabs(){
   }).catch(function(){});
 }
 function showTab(id){
+  if ($('hideAll')) $('hideAll').classList.toggle('hide', id !== 'reqs');   // 3ب: إخفاء الكل في تاب التصاريح بس
   CUR_TAB = id; try { localStorage.setItem('alb_tab', id); } catch (e) {}
   document.querySelectorAll('.tabp').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-tab') === id); });
   [].forEach.call($('tabbar').children, function(el){ el.classList.toggle('on', el.getAttribute('data-id') === id); });
