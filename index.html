@@ -44,6 +44,8 @@
   .spin { width: 54px; height: 54px; border: 6px solid #dde3ea; border-top-color: #12365a; border-radius: 50%;
           margin: 10px auto; animation: s 1s linear infinite; }
   @keyframes s { to { transform: rotate(360deg); } }
+  .wsteps { text-align: right; background: #fff8e6; border: 1px solid #f0d58a; border-radius: 12px; padding: 12px; margin: 12px 0; font-size: 15px; line-height: 1.7; }
+  .wsteps div { margin-top: 6px; }
   .link { background: #fff; border: 1px solid #c7ced8; border-radius: 14px; padding: 14px; font-size: 18px;
           font-family: inherit; color: #12365a; width: 100%; margin-top: 10px; }
   .install { background: #12365a; color: #fff; border: 0; border-radius: 16px; padding: 18px; font-size: 20px;
@@ -238,6 +240,22 @@ html,body{overscroll-behavior-y:contain}
     <button class="link" onclick="home()">إلغاء</button>
   </div>
 
+  <!-- الموقع مش دقيق (أكتر من 100 م): خطوات تفعيل الموقع الدقيق -->
+  <div id="weak" class="card hide">
+    <div class="huge err">📍</div>
+    <div class="big err">مكانك مش دقيق</div>
+    <div class="last">الدقة دلوقتي حوالي <b id="weakAcc"></b> متر — لازم تبقى أقل من 100 متر علشان البصمة تتعرف على الموقع.</div>
+    <div class="wsteps">
+      <b>فعّل الموقع الدقيق:</b>
+      <div>🤖 <b>أندرويد:</b> الإعدادات ← التطبيقات ← Chrome ← الأذونات ← الموقع ← شغّل «استخدام الموقع الدقيق». واتأكد إن «الموقع» مفتوح من الشريط اللي فوق.</div>
+      <div>🍎 <b>آيفون:</b> الإعدادات ← الخصوصية ← خدمات الموقع ← Safari (أو Chrome) ← شغّل «الموقع الدقيق».</div>
+      <div>💡 لو انت جوه مبنى، قرّب من شباك أو اطلع بره دقيقة.</div>
+    </div>
+    <button class="go" onclick="go(pending)">حاول تاني</button>
+    <button class="link" onclick="send(pending, weakCoords)">سجّل كده برضه</button>
+    <button class="link" onclick="home()">إلغاء</button>
+  </div>
+
   <!-- بره أي موقع متسجل: الموظف يكتب هو فين -->
   <div id="place" class="card hide">
     <div class="huge err">📍</div>
@@ -344,7 +362,7 @@ var token = null, boot = null, pending = null, deferredPrompt = null, lastCoords
 
 function $(i){ return document.getElementById(i); }
 function escH(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
-function show(id){ ['pick','busy','res','noloc','place','reason','reqs','rest','present','proxy','month','appr','bad','load'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); });
+function show(id){ ['pick','busy','res','noloc','weak','place','reason','reqs','rest','present','proxy','month','appr','bad','load'].forEach(function(x){ $(x).classList.toggle('hide', x !== id); });
   var ap = ['appr', 'reqs', 'present', 'proxy'].indexOf(id) >= 0;   // 1أ: تاب المصرح
   var et = id === 'pick' || id === 'month' || ap;
   $('etabs').classList.toggle('hide', !et); $('etP').classList.toggle('on', id === 'pick'); $('etM').classList.toggle('on', id === 'month'); $('etA').classList.toggle('on', ap);
@@ -396,10 +414,36 @@ function go(type){
   $('busyT').textContent = 'جاري تحديد مكانك…';
   show('busy');
   if (!navigator.geolocation) { noLoc('الموبايل مش بيدعم تحديد المكان'); return; }
-  navigator.geolocation.getCurrentPosition(function(p){ send(type, p.coords); }, function(err){
+  navigator.geolocation.getCurrentPosition(function(p){
+    if (!(p.coords.accuracy > GOOD_ACC)) { send(type, p.coords); return; }
+    improveLoc(type, p.coords);                              // الدقة ضعيفة: نستنى الـ GPS شوية
+  }, function(err){
     noLoc(err.code === 1 ? 'إذن الموقع مقفول — افتحه من إعدادات الموبايل'
         : err.code === 3 ? 'تحديد المكان أخد وقت طويل' : 'الموقع (GPS) مقفول أو مفيش إشارة');
   }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+
+/* ---- الدقة أسوأ من 100 م: نستنى لحد 8 ثواني دقة أحسن، وإلا شاشة «فعّل الموقع الدقيق» ---- */
+var GOOD_ACC = 100, weakCoords = null;
+function improveLoc(type, best){
+  $('busyT').textContent = 'جاري تحسين دقة مكانك…';
+  var fin = false, wid = null, tm = null;
+  function end(){
+    if (fin) return; fin = true; clearTimeout(tm);
+    try { if (wid !== null) navigator.geolocation.clearWatch(wid); } catch (e) {}
+    if (best.accuracy <= GOOD_ACC) send(type, best); else weakLoc(best);
+  }
+  tm = setTimeout(end, 8000);
+  try {
+    wid = navigator.geolocation.watchPosition(function(p){
+      if (p.coords.accuracy < best.accuracy) best = p.coords;
+      if (best.accuracy <= GOOD_ACC) end();
+    }, function(){}, { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 });
+  } catch (e) { end(); }
+}
+function weakLoc(c){
+  weakCoords = { latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy };
+  $('weakAcc').textContent = Math.round(c.accuracy); beep(false); show('weak');
 }
 
 function noLoc(why){ $('nolocWhy').textContent = why; beep(false); show('noloc'); }
