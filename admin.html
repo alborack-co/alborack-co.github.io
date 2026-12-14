@@ -97,6 +97,11 @@
   input.num { min-width: 0; width: 110px; direction: ltr; text-align: center; }
   .numhint { font-size: 12px; color: #146c3c; min-height: 16px; }
   .numhint.bad { color: #b42318; }
+  /* 3ب: زرار التحديث الموحد فوق */
+  #refAll { margin-inline-start: auto; font-weight: bold; }
+  #refAll + #menuBtn { margin-inline-start: 0; }
+  #refAll.done { background: #1f9d55; border-color: #1f9d55; }
+  @media (max-width: 760px) { #refAll .rl { display: none; } }
   /* 3ب: إعدادات الشركة */
   .setsec { border-top: 1px solid #eef1f5; padding-top: 14px; margin-top: 14px; }
   .setsec h3 { font-size: 15px; color: #12365a; margin: 0 0 10px; }
@@ -289,6 +294,7 @@
   <img src="upload-41a549e2d55fbdb0.png" alt="">
   <h1>شاشة المتحكم — حضور البراق</h1>
   <button id="backApp" class="hide" onclick="location.href='index.html'">↩ التطبيق</button>
+  <button id="refAll" class="hide" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 <span class="rl">تحديث</span></button>
   <button id="menuBtn" onclick="toggleMenu(event)" aria-label="القايمة">☰</button>
   <div id="hmenu" class="hmenu">
     <span id="who" class="hide"></span>
@@ -382,7 +388,7 @@
   <div class="card rcard">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">📋 طلبات التصاريح <span class="n hide" id="reqN"></span></h2>
-      <button class="btn sec" onclick="refresh(this, loadReqs)">🔄 تحديث</button>
+      <button class="btn sec" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button>
     </div>
     <div class="row" style="margin-bottom:10px">
       <label>📱 موبايل المتحكم (الموظفين بيبعتوله تنبيه واتساب بطلباتهم)<input id="ctlPhone" placeholder="01xxxxxxxxx" inputmode="tel" style="direction:ltr;text-align:right;min-width:200px" onkeydown="if(event.key==='Enter')saveCtlPhone()"></label>
@@ -426,7 +432,6 @@
       <h2 style="margin:0">👥 الموظفين المسجلين (<span id="count">0</span>)</h2>
       <div class="row">
         <input class="search" id="q" placeholder="🔍 بحث بالاسم أو الكود" oninput="render()">
-        <button class="btn sec" onclick="refresh(this, load)">🔄 تحديث</button>
       </div>
     </div>
     <div class="msg" id="listMsg"></div>
@@ -446,7 +451,6 @@
       <label>الموظف<select id="pWorker" onchange="loadPunches()"><option value="">كل الموظفين</option></select></label>
       <label>من يوم<input type="date" id="pFrom" onchange="loadPunches()"></label>
       <label>لحد يوم<input type="date" id="pTo" onchange="loadPunches()"></label>
-      <button class="btn sec" onclick="refresh(this, loadPunches)">🔄 تحديث</button>
       <button class="btn pri" onclick="openForm()">➕ بصمة يدوي</button>
     </div>
     <div class="muted" style="margin-top:8px">البصمة عمرها ما بتتمسح: «🚫 إلغاء» بيشطبها، و«✏️ تعديل» بيشطبها ويضيف واحدة صح. كل تعديل بيتسجل باسمك (من حسابك) والوقت والسبب.</div>
@@ -492,7 +496,6 @@
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">📍 أماكن جديدة (بصمات مش جنب أي موقع متسجل)</h2>
-      <button class="btn sec" onclick="refresh(this, loadSites)">🔄 تحديث</button>
     </div>
     <div class="muted" style="margin-bottom:10px">اختار بصمة اتعملت من موقع شغل حقيقي (يُفضّل من المشرف) ودوس «اعتبره موقع». أي حد يبصم جنبه بعد كده هيتعرف لوحده. «📌 ضمه لموقع» بيسجل البصمة دي على موقع متسجل (بعلاوته) — البصمة الأصلية بتتشطب وبيتضاف سطر بنفس الوقت. البصمات اللي الموظف كتب مكانها من غير لوكيشن بتظهر هنا كمان.</div>
     <div class="msg" id="siteMsg"></div>
@@ -506,7 +509,6 @@
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">🏗️ المواقع المتسجلة (<span id="siteCount">0</span>)</h2>
-      <button class="btn sec" onclick="refresh(this, loadSites)">🔄 تحديث</button>
     </div>
     <div class="muted" style="margin-bottom:10px">العلاوة بتتسجل مع كل بصمة وقت ما تتعمل. لو غيّرت النسبة، البصمات القديمة بتفضل بنسبتها القديمة.</div>
     <div class="msg" id="sitesMsg"></div>
@@ -523,7 +525,6 @@
   <div class="card" id="setCard">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">⚙️ إعدادات الشركة</h2>
-      <button class="btn sec" onclick="refresh(this, loadSet)">🔄 تحديث</button>
     </div>
     <div class="muted">الورديات والإجازة الأسبوعية والأقسام والحدود. أي تعديل بيتبعت لإيميل الشركة (alborack.it@gmail.com)، ومش بيتحفظ غير لما صاحبه يوافق — وقبل الحفظ بتتاخد نسخة احتياطية. <b>التعديل بيسري على كل البيانات، بما فيها الأيام اللي فاتت</b> (التأخير والساعات والإضافي بيتعاد حسابهم).</div>
     <div id="setPend"></div>
@@ -590,7 +591,7 @@
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">♻️ استعادة نسخة احتياطية</h2>
-      <button class="btn sec" onclick="refresh(this, loadBackups)">🔄 عرض النسخ</button>
+      <button class="btn sec" onclick="refresh(this, loadBackups)">📂 عرض النسخ</button>
     </div>
     <div class="muted">النسخ دي بتتاخد لوحدها قبل أي تصفير أو استعادة (فولدر «نسخ احتياطية — حضور البراق» في Google Drive). كل نسخة فيها الموظفين والمواقع والسجل والتصاريح وأرشيف السجل وأرشيف التصاريح. الاستعادة بتحط بيانات النسخة مكان البيانات الحالية (والأرشيف معاها)، وبتاخد نسخة من الوضع الحالي قبلها. الاستعادة ومسح أي نسخة محتاجين موافقة إيميل الشركة.</div>
     <div class="tw scrollbox" style="margin-top:10px"><table>
@@ -618,7 +619,6 @@
   <div class="card">
     <div class="row" style="justify-content:space-between">
       <h2 style="margin:0" id="dsTitle">📊 النهارده</h2>
-      <button class="btn sec noprint" onclick="refresh(this, loadDash)">🔄 تحديث</button>
     </div>
     <div class="kpis" id="kpis"><div class="muted">جاري التحميل…</div></div>
     <h2 style="margin:20px 0 4px">حضور آخر 7 أيام</h2>
@@ -637,7 +637,6 @@
       <h2 style="margin:0">💰 تقرير الشهر <span class="muted" id="rpM"></span></h2>
       <div class="row noprint">
         <label>الشهر<input type="month" id="rpMonth" onchange="loadReport()" style="min-width:0"></label>
-        <button class="btn sec" onclick="refresh(this, loadReport)">🔄 تحديث</button>
         <button class="btn pri" onclick="csvReport()">⬇️ تنزيل Excel</button>
         <button class="btn sec" onclick="printReport()">🖨️ طباعة / PDF</button>
       </div>
@@ -659,7 +658,6 @@
       <div class="row">
         <label>اليوم<input type="date" id="dDate" onchange="loadDaily()" style="min-width:0"></label>
         <label class="opt"><input type="checkbox" id="dAbs" onchange="loadDaily()"> اعرض اللي مبصموش</label>
-        <button class="btn sec" onclick="refresh(this, loadDaily)">🔄 تحديث</button>
         <button class="btn pri" onclick="printDaily()">🖨️ طباعة</button>
       </div>
     </div>
@@ -703,7 +701,6 @@
         <label>الشهر<input type="month" id="lvMonth" onchange="loadLogv()" style="min-width:0"></label>
         <label>الموظف<select id="lvWorker" onchange="loadLogv()"><option value="">كل الموظفين</option></select></label>
         <input class="search" id="lvQ" placeholder="🔍 بحث" oninput="renderLogv()">
-        <button class="btn sec" onclick="refresh(this, loadLogv)">🔄 تحديث</button>
         <button class="btn pri" onclick="csvLogv()">⬇️ تنزيل (Excel)</button>
       </div>
     </div>
@@ -831,7 +828,7 @@ function chpw(){
   }).catch(function(){ msg('cMsg', 'مفيش نت'); });
 }
 function enter(){
-  $('login').classList.add('hide'); $('revoked').classList.add('hide'); $('mail').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide');
+  $('login').classList.add('hide'); $('revoked').classList.add('hide'); $('mail').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); $('refAll').classList.remove('hide');
   $('who').classList.remove('hide'); document.body.classList.add('in'); showMe(); instShow();
   initPunches(); load(); loadSites(); loadPunches(); loadReqs();
   initTabs();   // المرحلة 9
@@ -1381,6 +1378,33 @@ function setAppr(i, el){
     w.approver = el.checked; renderSites(); loadReqs();
     alertOk(w.name + (el.checked ? ' بقى مسؤول تصاريح ✔ (يفتح التطبيق تاني علشان يظهرله الزرار)' : ' مبقاش مسؤول تصاريح'));
   }).catch(function(){ el.checked = !el.checked; msg('listMsg', 'مفيش نت — جرّب تاني'); });
+}
+
+/* 3ب: زرار تحديث واحد فوق — بيحدّث كل اللي في التاب المفتوح */
+var TAB_LOADERS = {
+  dash: function(){ return [loadDash()]; }, reqs: function(){ return [loadReqs(), load()]; }, punches: function(){ return [loadPunches()]; },
+  places: function(){ return [loadSites()]; }, workers: function(){ return [load()]; }, daily: function(){ return [loadDaily()]; },
+  hols: function(){ return [loadHols()]; }, logv: function(){ return [loadLogv()]; }, report: function(){ return [loadReport()]; },
+  settings: function(){ return [loadSet(), loadArchives()]; }
+};
+function refreshTab(btn){
+  var f = TAB_LOADERS[CUR_TAB] || TAB_LOADERS.workers;
+  refresh(btn, function(){ return Promise.all(f()).then(function(rs){ return rs.some(function(v){ return v === false; }) ? false : true; }); });
+}
+/* 3ب: إخفاء كل الطلبات اللي اتحسمت مرة واحدة */
+function reqHideAll(btn){
+  var n = reqs.filter(function(q){ return q.status !== 'مستني'; }).length;
+  if (!n) { msg('reqMsg', 'مفيش طلبات متحسمة تتخفي — الطلبات المستنية مابتتخفيش'); return; }
+  uiConfirm('إخفاء ' + n + ' طلب اتحسم (موافق أو مرفوض) من الشاشة؟\nالطلبات المستنية مش هتتخفي، وكل الطلبات بتفضل في شيت «التصاريح».', '🙈 إخفاء الكل').then(function(y){
+    if (!y) return;
+    btn.disabled = true;
+    api({ action: 'admin_req_hide_all' }).then(function(r){
+      btn.disabled = false;
+      if (!r.ok) { msg('reqMsg', r.error); return; }
+      reqs = reqs.filter(function(q){ return q.status === 'مستني'; }); renderReqs();
+      msg('reqMsg', 'اتخفى ' + r.n + ' طلب ✔', true); setTimeout(function(){ msg('reqMsg', ''); }, 2500);
+    }).catch(function(){ btn.disabled = false; msg('reqMsg', 'مفيش نت — جرّب تاني'); });
+  });
 }
 
 /* ---- إخفاء من الشاشة بس (البيانات بتفضل في الشيت) ---- */

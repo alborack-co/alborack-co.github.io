@@ -159,6 +159,8 @@
 .chips2 button{border:1px solid #c7ced8;background:#fff;border-radius:20px;padding:8px 14px;font-size:15px;font-family:inherit;color:#12365a}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#1d2430;color:#fff;padding:12px 18px;border-radius:14px;font-size:16px;z-index:110;max-width:90%;text-align:center}
 .toast.ok{background:#146c3c}.toast.err{background:#b42318}
+.etabs button.rf{flex:none;width:52px;font-size:20px;padding:10px 0}
+.etabs button.rf.busy{opacity:.6}.etabs button.rf.busy span{display:inline-block;animation:s 1s linear infinite}
 .etabs button .n{background:#d64545;color:#fff;border-radius:20px;padding:0 7px;font-size:13px;margin-right:4px}
 </style>
 </head>
@@ -176,6 +178,7 @@
   <button id="etM" onclick="openMonth()">📅 سجل الشهر</button>
   <button id="etA" class="hide" onclick="openAppr()">🛡️ المصرح<span class="n hide" id="etAn"></span></button>
   <button id="etC" class="hide" onclick="location.href='admin.html?from=app'">🖥️ المتحكم</button>
+  <button id="etR" class="rf" onclick="refreshCur(this)" aria-label="تحديث" title="تحديث">🔄</button>
 </div>
 
 <main>
@@ -258,7 +261,6 @@
     <div class="big" style="text-align:center">📋 طلبات التصاريح</div>
     <div class="bulk hide" id="bulk"><button class="yes" onclick="decideMany()">✔ موافقة على المختار (<span id="bulkN">0</span>)</button><button class="all" onclick="selAll()">اختار الكل</button></div>
     <div id="reqList"></div>
-    <button class="link" onclick="openReqs()">🔄 تحديث</button>
     <button class="link" onclick="openAppr(); refreshBoot()">رجوع</button>
   </div>
 
@@ -279,7 +281,6 @@
   <div id="present" class="hide">
     <div class="big" style="text-align:center">👷 الحاضرين النهارده</div>
     <div id="presentList"></div>
-    <button class="link" onclick="openPresent()">🔄 تحديث</button>
     <button class="link" onclick="openAppr(); refreshBoot()">رجوع</button>
   </div>
 
@@ -306,7 +307,6 @@
     <div class="mleg"><span><i style="background:#fdecec"></i>📍 مكان مش متسجل</span><span><i style="background:#fff3b0"></i>⏳ تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>🎉 إجازة رسمية</span><span><i style="background:#dbeafe"></i>🌴 راحة أو إجازة أسبوعية</span></div>
     <div class="mzb"><button onclick="mZoom(-0.15)" aria-label="تصغير">−</button><button onclick="mZoom(0.15)" aria-label="تكبير">+</button><span>أو كبّر وصغّر بصباعين</span></div>
     <div class="mlist" id="mList" style="margin-top:8px"><div class="card"><div class="spin"></div></div></div>
-    <button class="link" onclick="openMonth()">🔄 تحديث</button>
     <div class="sitehd">📨 طلباتي — آخر أسبوع</div>
     <div id="myReqs"><div class="last">لحظة…</div></div>
   </div>
@@ -731,6 +731,17 @@ function decideMany(){
         .catch(function(){ bad++; next(k + 1); });
     })(0);
   });
+}
+/* 3ب: زرار تحديث واحد في شريط التابات — بيحدّث الشاشة المفتوحة والأرقام */
+function refreshCur(btn){
+  if (btn.classList.contains('busy')) return;
+  btn.classList.add('busy'); btn.innerHTML = '<span>🔄</span>';
+  var cur = ['month', 'reqs', 'present'].filter(function(x){ return !$(x).classList.contains('hide'); })[0];
+  if (cur === 'month') openMonth(); else if (cur === 'reqs') openReqs(); else if (cur === 'present') openPresent();
+  api({ action: 'boot', t: token }).then(function(b){
+    if (b && b.ok) { boot = b; if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14; lastLine(); toast('اتحدّث ✔', 'ok'); }
+    else toast((b && b.error) || 'حصلت مشكلة', 'err');
+  }).catch(function(){ toast('مفيش نت — جرّب تاني', 'err'); }).then(function(){ btn.classList.remove('busy'); btn.textContent = '🔄'; });
 }
 function refreshBoot(){
   api({ action: 'boot', t: token }).then(function(b){ if (b && b.ok) { boot = b; if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14; lastLine(); } }).catch(function(){});
