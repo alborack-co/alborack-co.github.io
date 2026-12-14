@@ -1247,35 +1247,35 @@ function makeSite(i, vals){
     loadSites(); load();
   });
 }
-/* ---- موقع جديد من لينك جوجل مابس (أو إحداثيات) ---- */
-function newSite(v){
-  if (!v) {
-    ask({ title: '➕ موقع جديد', msg: 'من جوجل مابس: افتح المكان ← «مشاركة» ← «نسخ الرابط»، والزقه هنا. أو اكتب الإحداثيات (مثلاً 30.05, 31.23).',
-          fields: [{ k: 'link', label: 'لينك جوجل مابس أو الإحداثيات', ph: 'https://maps.app.goo.gl/…', min: 5 },
-                   { k: 'name', label: 'اسم الموقع', ph: 'مثلاً: مستشفى المعادي', min: 2 },
-                   { k: 'rad', label: 'نصف القطر (متر) — المسافة المسموح بيها حوالين الموقع', value: '300', type: 'number' },
-                   { k: 'allow', label: 'علاوة على الأجر % (0 لو مفيش)', value: '0', type: 'number' }],
-          ok: 'التالي ←' }).then(function(x){ if (x) newSite(x); });
-    return;
-  }
+/* ---- موقع جديد من لينك جوجل مابس (أو إحداثيات) — لو حصل خطأ المربع بيفتح تاني باللي اتكتب ---- */
+function newSite(v, err){
+  v = v || {};
+  ask({ title: '➕ موقع جديد', msg: 'من جوجل مابس: افتح المكان ← «مشاركة» ← «نسخ الرابط»، والزقه هنا. أو اكتب الإحداثيات (مثلاً 30.05, 31.23).', err: err || '',
+        fields: [{ k: 'link', label: 'لينك جوجل مابس أو الإحداثيات', value: v.link || '', ph: 'https://maps.app.goo.gl/…', min: 5 },
+                 { k: 'name', label: 'اسم الموقع', value: v.name || '', ph: 'مثلاً: مستشفى المعادي', min: 2 },
+                 { k: 'rad', label: 'نصف القطر (متر) — المسافة المسموح بيها حوالين الموقع', value: v.rad || '300', type: 'number' },
+                 { k: 'allow', label: 'علاوة على الأجر % (0 لو مفيش)', value: v.allow || '0', type: 'number' }],
+        ok: 'التالي ←' }).then(function(x){ if (x) newSiteGo(x); });
+}
+function newSiteGo(v){
   var rad = Number(String(v.rad).replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }));
-  if (!isFinite(rad) || rad < 10 || rad > 5000) { toast('نصف القطر لازم يكون من 10 لـ 5000 متر', 'err'); return; }
+  if (!isFinite(rad) || rad < 10 || rad > 5000) { newSite(v, 'نصف القطر لازم يكون من 10 لـ 5000 متر'); return; }
   msg('sitesMsg', 'جاري قراية اللينك…', true);
   api({ action: 'admin_map_link', link: v.link }).then(function(r){
-    if (!r.ok) { msg('sitesMsg', r.error || 'مقدرتش أقرا اللينك'); return; }
     msg('sitesMsg', '');
+    if (!r || !r.ok) { newSite(v, (r && r.error) || 'مقدرتش أقرا اللينك'); return; }
     var ll = r.lat + ',' + r.lng;
-    ask({ title: '📍 تأكيد الموقع «' + v.name + '»', msg: 'الإحداثيات: ' + ll + '\nنصف القطر: ' + Math.round(rad) + ' متر — العلاوة: ' + (Number(v.allow) || 0) + '%\nافتح الخريطة واتأكد إن الدبوس على المكان الصح قبل الإضافة.',
+    ask({ title: '📍 تأكيد الموقع «' + v.name + '»', msg: 'الإحداثيات: ' + ll + '\nنصف القطر: ' + Math.round(rad) + ' متر — العلاوة: ' + (Number(v.allow) || 0) + '%\nافتح الخريطة واتأكد إن الدبوس على المكان الصح قبل الإضافة. («رجوع» بيرجّعك تعدّل)',
           link: { href: 'https://www.google.com/maps?q=' + ll, text: '🗺️ افتح على الخريطة' }, ok: '✔ إضافة الموقع' }).then(function(y){
-      if (!y) return;
+      if (!y) { newSite(v); return; }
       msg('sitesMsg', 'جاري الحفظ…', true);
       api({ action: 'admin_add_site', name: v.name.trim(), radius: Math.round(rad), allowance: v.allow, lat: r.lat, lng: r.lng }).then(function(q){
-        if (!q.ok) { msg('sitesMsg', q.error); return; }
+        if (!q.ok) { msg('sitesMsg', ''); newSite(v, q.error); return; }
         msg('sitesMsg', 'اتضاف الموقع «' + v.name.trim() + '» ✔' + (q.updated ? ' — واتحدّث ' + q.updated + ' بصمة في السجل' : ''), true);
         loadSites();
-      });
+      }).catch(function(){ msg('sitesMsg', ''); newSite(v, 'مفيش نت — جرّب تاني'); });
     });
-  }).catch(function(){ msg('sitesMsg', 'مفيش نت — جرّب تاني'); });
+  }).catch(function(){ msg('sitesMsg', ''); newSite(v, 'مفيش نت — جرّب تاني'); });
 }
 function delSite(i, ok){
   var s = sites[i];
@@ -2007,6 +2007,7 @@ function ask(o){
       q('.chips').appendChild(b);
     });
     q('.ok').textContent = o.ok || 'تمام'; if (o.danger) q('.ok').classList.add('danger');
+    if (o.err) { q('.merr').textContent = o.err; q('.merr').classList.remove('hide'); }
     var close = function(v){ w.remove(); document.removeEventListener('keydown', key); done(v); };
     var go = function(){
       var v = {}, bad = '';
