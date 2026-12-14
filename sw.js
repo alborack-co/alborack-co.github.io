@@ -1,5 +1,5 @@
 // خدمة بسيطة: بتخلي الصفحة قابلة للتثبيت وتفتح بسرعة. التسجيل نفسه لازم نت.
-const C = 'alb-v16';
+const C = 'alb-v17';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'upload-b7a906ae3fc24ac4.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
