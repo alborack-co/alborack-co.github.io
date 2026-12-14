@@ -191,6 +191,16 @@
   .wk .c b { color: #12365a; font-size: 14px; margin-bottom: 3px; }
   .ll { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid #eef1f5; }
   .ll .m { color: #b42318; font-weight: bold; white-space: nowrap; }
+  /* 3ب: قوايم النهارده بتتفتح وتتقفل بسهم */
+  .dl { border-bottom: 1px solid #eef1f5; }
+  .dl:last-child { border-bottom: 0; }
+  .dl summary { list-style: none; cursor: pointer; padding: 12px 4px; font-size: 17px; font-weight: bold; color: #12365a; user-select: none; }
+  .dl summary::-webkit-details-marker { display: none; }
+  .dl .ar2 { display: inline-block; transition: transform .15s; color: #3b97d3; }
+  .dl[open] .ar2 { transform: rotate(-90deg); }
+  .dl #lateH { font-size: 13px; font-weight: normal; color: #6b7280; }
+  .dl .n2 { background: #eef1f5; color: #12365a; border-radius: 20px; padding: 1px 10px; font-size: 14px; margin-inline-start: 4px; }
+  .dl > div { padding: 0 4px 10px; }
   #rep td.num, #rep td.nw { text-align: center; }
   /* 1ب (13/12): النوافذ + الشرح ورا «؟» + كروت الموبايل */
   .mdl { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 12px; }
@@ -624,8 +634,9 @@
     <div class="wk" id="wk"></div>
   </div>
   <div class="card" id="lateCard">
-    <h2 id="lateH">⏰ المتأخرين النهارده</h2>
-    <div id="lateList" class="muted">—</div>
+    <details class="dl" id="dlLate"><summary><span class="ar2">◂</span> ⏰ المتأخرين النهارده <span id="lateH"></span> <span class="n2" id="dlLateN">–</span></summary><div id="lateList"></div></details>
+    <details class="dl" id="dlAbs"><summary><span class="ar2">◂</span> ❌ الغايبين النهارده <span class="n2" id="dlAbsN">–</span></summary><div id="absList"></div></details>
+    <details class="dl" id="dlRest"><summary><span class="ar2">◂</span> 🌴 في راحة النهارده <span class="n2" id="dlRestN">–</span></summary><div id="restList"></div></details>
   </div>
   </section>
 
@@ -1709,12 +1720,13 @@ function loadDash(){
   return api({ action: 'admin_dash' }).then(function(r){
     if (!r.ok) { $('kpis').innerHTML = '<div class="msg err" style="display:block">' + esc(r.error) + '</div>'; return false; }
     $('dsTitle').textContent = '📊 النهارده — ' + r.day + ' ' + r.dmy + (r.hol ? ' — إجازة رسمية: ' + r.hol : r.off ? ' — إجازة أسبوعية' : '') + ' (لحد ' + r.at + ')';
-    $('lateH').textContent = '⏰ المتأخرين النهارده (بعد ' + (r.late_from || '08:00') + ')';
+    $('lateH').textContent = '(بعد ' + (r.late_from || '08:30') + ')';
+    $('dlLateN').textContent = r.late; $('dlAbsN').textContent = r.absent; $('dlRestN').textContent = r.rest;
     var k = function(cls, n, label, on){ return '<button type="button" class="kpi ' + cls + '" onclick="' + on + '"><b>' + n + '</b><span>' + label + '</span></button>'; };
     $('kpis').innerHTML =
       k('g', r.present, 'حاضر من ' + r.active, "goTab('daily')") +
       k('r', r.absent, 'غايب', "$('dAbs').checked=true;TAB_LOADED.daily=false;goTab('daily')") +
-      k('o', r.late, 'متأخر (بعد ' + esc(r.late_from || '08:00') + ')', "document.getElementById('lateCard').scrollIntoView({behavior:'smooth'})") +
+      k('o', r.late, 'متأخر (بعد ' + esc(r.late_from || '08:30') + ')', "document.getElementById('dlLate').open=true;document.getElementById('lateCard').scrollIntoView({behavior:'smooth'})") +
       k('', r.out, 'انصرفوا', "goTab('daily')") +
       k('', r.rest, 'في راحة', "goTab('daily')") +
       k('o', r.pend, 'طلبات مستنية', "goTab('reqs')") +
@@ -1726,6 +1738,10 @@ function loadDash(){
     $('lateList').innerHTML = r.late_list.length ? r.late_list.map(function(x){
       return '<div class="ll"><span>' + esc(x.name) + ' <span class="muted">(' + esc(x.code) + ')</span> — ' + esc(x.in_time) + (x.perm ? ' <span class="pill in">بتصريح</span>' : '') + '</span><span class="m">' + x.min + ' د</span></div>';
     }).join('') : '<span class="muted">مفيش متأخرين النهارده 👍</span>';
+    var who = function(x){ return '<div class="ll"><span>' + esc(x.name) + ' <span class="muted">(' + esc(x.code) + ')</span></span><span class="muted">' + esc(x.dept || '') + '</span></div>'; };
+    $('absList').innerHTML = (r.absent_list || []).length ? r.absent_list.map(who).join('')
+      : '<span class="muted">' + (r.off || r.hol ? 'النهارده إجازة — مفيش غياب' : 'مفيش غايبين النهارده 👍') + '</span>';
+    $('restList').innerHTML = (r.rest_list || []).length ? r.rest_list.map(who).join('') : '<span class="muted">محدش في راحة النهارده</span>';
   }).catch(function(){ return false; });
 }
 var report = [], reportInfo = null;
