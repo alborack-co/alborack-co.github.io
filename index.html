@@ -303,7 +303,7 @@
   <div id="month" class="hide">
     <div class="mhead"><b id="mTitle">سجل حضورك لهذا الشهر</b><span id="mAt"></span></div>
     <div class="mstats"><div><span>أيام الحضور</span><b id="msD">–</b></div><div><span>مرات التأخير</span><b id="msL">–</b></div><div><span>ساعات الإضافي</span><b id="msO">–</b></div></div>
-    <div class="mleg"><span><i style="background:#fdecec"></i>📍 مكان مش متسجل</span><span><i style="background:#fff3b0"></i>⏳ تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>🎉 إجازة رسمية</span><span><i style="background:#dbeafe"></i>🌴 راحة أو جمعة</span></div>
+    <div class="mleg"><span><i style="background:#fdecec"></i>📍 مكان مش متسجل</span><span><i style="background:#fff3b0"></i>⏳ تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>🎉 إجازة رسمية</span><span><i style="background:#dbeafe"></i>🌴 راحة أو إجازة أسبوعية</span></div>
     <div class="mzb"><button onclick="mZoom(-0.15)" aria-label="تصغير">−</button><button onclick="mZoom(0.15)" aria-label="تكبير">+</button><span>أو كبّر وصغّر بصباعين</span></div>
     <div class="mlist" id="mList" style="margin-top:8px"><div class="card"><div class="spin"></div></div></div>
     <button class="link" onclick="openMonth()">🔄 تحديث</button>
@@ -506,7 +506,7 @@ function result(ok, t, d, w){
   beep(ok); show('res');
 }
 
-var BLOCK_HOURS = 14;   // لازم يطابق السكريبت
+var BLOCK_HOURS = 14;   // 3ب: بييجي من السيرفر مع boot (إعدادات الشركة) — 14 لحد ما يوصل
 function codeLine(){
   var c = (boot && boot.code) || store('alb_code') || '';
   var l = boot && boot.last, here = '';
@@ -710,7 +710,7 @@ function decide(i, d){
     }).catch(function(){ toast('مفيش نت — جرّب تاني', 'err'); });
   };
   if (d !== 'reject') { send(''); return; }
-  var hint = q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل';
+  var hint = q.rej || (q.kind === 'حضور بدري' ? 'هيتسجل حضوره 8:00' : q.kind === 'تأخير' ? 'هيتسجل بوقته ومعاه «تأخير مرفوض»' : q.kind === 'انصراف متأخر' ? 'هيتسجل انصرافه 8:00 م' : 'مش هيتسجل');   // 3ب: من وردية الموظف
   ask({ title: 'رفض طلب ' + q.name, msg: hint + ' — سبب الرفض (اختياري)', min: 0, ok: '✖ رفض', danger: true,
         chips: ['مفيش سبب مقنع', 'كلّمني الأول', 'متكررة كتير'] }).then(function(note){ if (note !== null) send(note); });
 }
@@ -733,7 +733,7 @@ function decideMany(){
   });
 }
 function refreshBoot(){
-  api({ action: 'boot', t: token }).then(function(b){ if (b && b.ok) { boot = b; lastLine(); } }).catch(function(){});
+  api({ action: 'boot', t: token }).then(function(b){ if (b && b.ok) { boot = b; if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14; lastLine(); } }).catch(function(){});
 }
 
 /* ---- التثبيت كأيقونة ---- */
@@ -905,6 +905,7 @@ function toast(t, kind){
   api({ action: 'boot', t: token }).then(function(b){
     if (!b || !b.ok) { if (!cached) show('bad'); else { $('badT').textContent = 'الكود بتاعك اتوقف'; show('bad'); } return; }
     boot = b; store('alb_name', b.name); if (b.code) store('alb_code', b.code);
+    if (b.block_hours) BLOCK_HOURS = Number(b.block_hours) || 14;
     $('nm').textContent = b.name; lastLine();
     if (!$('pick').classList.contains('hide') || !cached) show('pick');
     setupInstall();
