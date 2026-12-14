@@ -12,34 +12,36 @@
 <meta name="apple-mobile-web-app-title" content="متحكم البراق">
 <meta name="theme-color" content="#12365a">
 <style>
+  /* ألوان الشركة في مكان واحد (القيم دي ألوان البراق — لعميل تاني تتغير هنا بس) */
+  :root { --brand: #12365a; --ok: #1f9d55; --bad: #d64545; --bg: #f3f5f8; --ink: #1d2430; --head: #3b97d3; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: #f3f5f8; color: #1d2430; font-size: 15px; }
-  header { background: #12365a; color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
+  body { margin: 0; font-family: Tahoma, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; }
+  header { background: var(--brand); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
   header img { width: 38px; height: 38px; border-radius: 8px; }
   header h1 { font-size: 20px; margin: 0; flex: 1; }
   header button { background: transparent; color: #fff; border: 1px solid #ffffff66; border-radius: 8px; padding: 6px 12px; font-family: inherit; cursor: pointer; }
   .wrap { max-width: 1400px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
   .wrap { grid-template-columns: minmax(0, 1fr); } .wrap > * { min-width: 0; } .tw { max-width: 100%; }
   .card { background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-  h2 { font-size: 17px; margin: 0 0 14px; color: #12365a; }
+  h2 { font-size: 17px; margin: 0 0 14px; color: var(--brand); }
   .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
   label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5b6575; }
   input { font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c7ced8; border-radius: 10px; min-width: 240px; }
-  input:focus { outline: 2px solid #12365a33; border-color: #12365a; }
+  input:focus { outline: 2px solid #12365a33; border-color: var(--brand); }
   .btn { font-family: inherit; font-size: 15px; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; font-weight: bold; }
-  .pri { background: #12365a; color: #fff; }
-  .wa { background: #1f9d55; color: #fff; text-decoration: none; display: inline-block; }
-  .sec { background: #eef1f5; color: #12365a; }
+  .pri { background: var(--brand); color: #fff; }
+  .wa { background: var(--ok); color: #fff; text-decoration: none; display: inline-block; }
+  .sec { background: #eef1f5; color: var(--brand); }
   .sm { padding: 6px 10px; font-size: 13px; font-weight: normal; }
   .btn[disabled] { opacity: .5; cursor: default; }
   .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; display: none; }
   .msg.err { display: block; background: #fdecec; color: #b42318; }
   .msg.ok { display: block; background: #e7f6ee; color: #146c3c; }
-  .result { margin-top: 16px; padding: 16px; border: 2px dashed #1f9d55; border-radius: 12px; display: none; }
+  .result { margin-top: 16px; padding: 16px; border: 2px dashed var(--ok); border-radius: 12px; display: none; }
   .result .lk { direction: ltr; text-align: left; font-family: monospace; background: #f6f8fa; padding: 8px; border-radius: 8px; margin: 10px 0; word-break: break-all; font-size: 13px; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid #eef1f5; vertical-align: middle; }
-  th { font-size: 13px; color: #fff; font-weight: bold; background: #3b97d3; }
+  th { font-size: 13px; color: #fff; font-weight: bold; background: var(--head); }
   .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; }
   .in { background: #e7f6ee; color: #146c3c; } .out { background: #fdecec; color: #b42318; } .off { background: #eef1f5; color: #6b7280; }
   tr.stopped td { color: #9aa3af; }
@@ -58,13 +60,13 @@
   select { font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c7ced8; border-radius: 10px; background: #fff; min-width: 180px; }
   .pcard input { min-width: 0; }
   .pform { background: #f6f8fa; border: 1px solid #dfe5ec; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
-  .pform .ttl { font-weight: bold; color: #12365a; margin-bottom: 10px; }
+  .pform .ttl { font-weight: bold; color: var(--brand); margin-bottom: 10px; }
   .seg { display: flex; border-radius: 10px; overflow: hidden; border: 1px solid #c7ced8; }
   .seg button { font-family: inherit; font-size: 16px; border: 0; padding: 10px 18px; background: #fff; color: #5b6575; cursor: pointer; }
-  .seg button.on.i { background: #1f9d55; color: #fff; font-weight: bold; }
-  .seg button.on.o { background: #d64545; color: #fff; font-weight: bold; }
+  .seg button.on.i { background: var(--ok); color: #fff; font-weight: bold; }
+  .seg button.on.o { background: var(--bad); color: #fff; font-weight: bold; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .chip { font-family: inherit; font-size: 13px; border: 1px solid #c7ced8; background: #fff; border-radius: 20px; padding: 4px 12px; cursor: pointer; color: #12365a; }
+  .chip { font-family: inherit; font-size: 13px; border: 1px solid #c7ced8; background: #fff; border-radius: 20px; padding: 4px 12px; cursor: pointer; color: var(--brand); }
   tr.cx td { color: #9aa3af; text-decoration: line-through; }
   tr.cx td.acts2, tr.cx td .rv { text-decoration: none; }
   tr.cxrow td { color: #6b7280; font-style: italic; background: #f6f8fa; }
@@ -73,18 +75,18 @@
   /* المرحلة 3: التصاريح */
   .kind { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; background: #fff4e5; color: #9a5b00; }
   .why { background: #f6f8fa; border-radius: 8px; padding: 4px 8px; }
-  .yes { background: #1f9d55; color: #fff; } .no { background: #d64545; color: #fff; }
-  .rcard h2 .n { background: #d64545; color: #fff; border-radius: 20px; padding: 0 10px; font-size: 14px; }
+  .yes { background: var(--ok); color: #fff; } .no { background: var(--bad); color: #fff; }
+  .rcard h2 .n { background: var(--bad); color: #fff; border-radius: 20px; padding: 0 10px; font-size: 14px; }
   input.chk { min-width: 0; width: 20px; height: 20px; cursor: pointer; }
   .pill.rest { background: #e6f0fb; color: #1f4f86; }
   /* شريط تمرير للجداول الطويلة + زرار التحديث بيلف */
   .scrollbox { max-height: 380px; overflow: auto; border: 1px solid #eef1f5; border-radius: 10px; }
-  .scrollbox thead th { position: sticky; top: 0; background: #3b97d3; z-index: 1; box-shadow: 0 1px 0 #eef1f5; }
+  .scrollbox thead th { position: sticky; top: 0; background: var(--head); z-index: 1; box-shadow: 0 1px 0 #eef1f5; }
   .spinning { display: inline-block; animation: rot .8s linear infinite; }
   @keyframes rot { to { transform: rotate(360deg); } }
   .btn.done { background: #e7f6ee; color: #146c3c; }
   /* المرحلة 6 */
-  .banner { background: #12365a; color: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; line-height: 1.8; font-size: 16px; text-align: center; }
+  .banner { background: var(--brand); color: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; line-height: 1.8; font-size: 16px; text-align: center; }
   .banner img { width: 64px; height: 64px; border-radius: 12px; background: #fff; display: block; margin: 0 auto 8px; }
   th.srt { cursor: pointer; user-select: none; white-space: nowrap; }
   th.srt:hover { color: #fff; background: #2f86c0; }
@@ -100,32 +102,32 @@
   /* 3ب: زرار التحديث الموحد (تحت التابات على الشمال) + إخفاء الكل في تاب التصاريح */
   .tabtools { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin: 10px 0 12px; }
   .tabtools .btn { min-width: 150px; }
-  #refAll.done { background: #1f9d55; color: #fff; }
+  #refAll.done { background: var(--ok); color: #fff; }
   td.hidec { text-align: left; width: 1%; white-space: nowrap; }
   /* 3ب: إعدادات الشركة */
   .setsec { border-top: 1px solid #eef1f5; padding-top: 14px; margin-top: 14px; }
-  .setsec h3 { font-size: 15px; color: #12365a; margin: 0 0 10px; }
+  .setsec h3 { font-size: 15px; color: var(--brand); margin: 0 0 10px; }
   .setsec input.tm { min-width: 0; width: 130px; direction: ltr; text-align: center; }
   .setsec input.nm { min-width: 0; width: 220px; }
   .setsec input.n2 { min-width: 0; width: 100px; direction: ltr; text-align: center; }
   .setsec select { min-width: 0; }
   .sbox { background: #f6f8fa; border: 1px solid #dfe5ec; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
-  .sbox .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: bold; color: #12365a; }
+  .sbox .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: bold; color: var(--brand); }
   .days7 { display: flex; flex-wrap: wrap; gap: 8px; }
-  .days7 label { flex-direction: row; align-items: center; gap: 6px; background: #f6f8fa; border: 1px solid #dfe5ec; border-radius: 10px; padding: 8px 12px; font-size: 15px; color: #1d2430; cursor: pointer; }
+  .days7 label { flex-direction: row; align-items: center; gap: 6px; background: #f6f8fa; border: 1px solid #dfe5ec; border-radius: 10px; padding: 8px 12px; font-size: 15px; color: var(--ink); cursor: pointer; }
   .days7 input { min-width: 0; width: 18px; height: 18px; }
   .days7 label.on { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; font-weight: bold; }
   .pendbox { background: #fff4e5; color: #9a5b00; border: 1px solid #f0c27a; border-radius: 12px; padding: 12px 14px; margin: 10px 0; line-height: 1.8; }
   .dsel2 { margin-top: 6px; font-size: 13px; padding: 6px 8px; }
   /* المرحلة 7: الحسابات */
   #who { font-size: 14px; opacity: .9; }
-  .lnk { background: none; border: 0; color: #12365a; text-decoration: underline; cursor: pointer; font-family: inherit; font-size: 14px; padding: 4px 0; }
+  .lnk { background: none; border: 0; color: var(--brand); text-decoration: underline; cursor: pointer; font-family: inherit; font-size: 14px; padding: 4px 0; }
   .auth label { margin-top: 10px; }
   .auth input { width: 100%; min-width: 0; }
-  .danger { background: #d64545; color: #fff; }
+  .danger { background: var(--bad); color: #fff; }
   .rvk { max-width: 460px; margin: 60px auto; text-align: center; }
   .rvk .big { font-size: 22px; color: #b42318; font-weight: bold; margin: 12px 0; }
-  .opt { display: flex; gap: 8px; align-items: center; flex-direction: row; font-size: 15px; color: #1d2430; margin: 4px 0; }
+  .opt { display: flex; gap: 8px; align-items: center; flex-direction: row; font-size: 15px; color: var(--ink); margin: 4px 0; }
   .opt input { min-width: 0; width: auto; }
   #installBtn { margin-top: 12px; }
   /* 13/12: البانر العلوي على الموبايل + القايمة */
@@ -137,7 +139,7 @@
     header img { width: 32px; height: 32px; }
     header h1 { font-size: 15px; line-height: 1.4; }
     body.in #menuBtn { display: block; }
-    body.in .hmenu { display: none; position: absolute; top: 100%; left: 8px; z-index: 50; background: #12365a; border-radius: 0 0 12px 12px; padding: 12px; flex-direction: column; align-items: stretch; min-width: 220px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+    body.in .hmenu { display: none; position: absolute; top: 100%; left: 8px; z-index: 50; background: var(--brand); border-radius: 0 0 12px 12px; padding: 12px; flex-direction: column; align-items: stretch; min-width: 220px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
     body.in .hmenu.open { display: flex; }
     .hmenu button { text-align: right; padding: 10px 12px; }
     .wrap { margin: 12px auto; padding: 0 8px; }
@@ -181,14 +183,14 @@
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
   .kpi { background: #f6f8fa; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; border: 1px solid #eef1f5; font-family: inherit; }
   .kpi:hover { border-color: #c7ced8; }
-  .kpi b { display: block; font-size: 30px; color: #12365a; line-height: 1.2; }
+  .kpi b { display: block; font-size: 30px; color: var(--brand); line-height: 1.2; }
   .kpi span { font-size: 13px; color: #5b6575; }
   .kpi.g b { color: #146c3c; } .kpi.r b { color: #b42318; } .kpi.o b { color: #b7791f; } .kpi.v b { color: #8e44ad; }
   .wk { display: flex; gap: 8px; align-items: flex-end; height: 170px; padding: 8px 4px 0; }
   .wk .c { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 12px; color: #5b6575; }
-  .wk .bar { width: 70%; max-width: 46px; background: #3b97d3; border-radius: 8px 8px 0 0; min-height: 3px; }
+  .wk .bar { width: 70%; max-width: 46px; background: var(--head); border-radius: 8px 8px 0 0; min-height: 3px; }
   .wk .c.off .bar { background: #c7ced8; }
-  .wk .c b { color: #12365a; font-size: 14px; margin-bottom: 3px; }
+  .wk .c b { color: var(--brand); font-size: 14px; margin-bottom: 3px; }
   .ll { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid #eef1f5; }
   .ll .m { color: #b42318; font-weight: bold; white-space: nowrap; }
   /* 3ب: ✕ جنب تاريخ الحضور اليومي */
@@ -196,40 +198,40 @@
   .dx { border: 1px solid #f0b4b4; background: #fdecec; color: #b42318; border-radius: 8px; width: 34px; height: 34px; font-size: 16px; cursor: pointer; font-family: inherit; flex: none; }
   /* 3ب: تقويم السنة */
   .cyear { display: flex; align-items: center; gap: 8px; }
-  .cyear b { font-size: 22px; color: #12365a; min-width: 60px; text-align: center; }
+  .cyear b { font-size: 22px; color: var(--brand); min-width: 60px; text-align: center; }
   .cleg { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; margin-bottom: 12px; align-items: center; }
   .cleg span { display: inline-flex; align-items: center; gap: 6px; }
   .cleg i { width: 18px; height: 18px; border-radius: 5px; display: inline-block; border: 1px solid #c7ced8; }
-  .cleg i.c-off { background: #dbeafe; } .cleg i.c-hol { background: #000; } .cleg i.c-today { border: 2px solid #d64545; }
+  .cleg i.c-off { background: #dbeafe; } .cleg i.c-hol { background: #000; } .cleg i.c-today { border: 2px solid var(--bad); }
   .cgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   @media (max-width: 1100px) { .cgrid { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 760px) { .cgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
   @media (max-width: 460px) { .cgrid { grid-template-columns: 1fr; } }
   .cm { border: 1px solid #e3e8ef; border-radius: 12px; padding: 8px; background: #fff; }
-  .cm h3 { margin: 0 0 6px; font-size: 15px; text-align: center; color: #12365a; }
+  .cm h3 { margin: 0 0 6px; font-size: 15px; text-align: center; color: var(--brand); }
   .cm table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .cm th { font-size: 11px; color: #6b7280; font-weight: normal; padding: 2px 0; background: none; }
   .cm td { text-align: center; padding: 0; height: 30px; }
-  .cm td button { width: 100%; height: 28px; border: 1px solid transparent; background: none; border-radius: 7px; font-family: inherit; font-size: 13px; cursor: pointer; color: #1d2430; }
-  .cm td button:hover { border-color: #3b97d3; }
+  .cm td button { width: 100%; height: 28px; border: 1px solid transparent; background: none; border-radius: 7px; font-family: inherit; font-size: 13px; cursor: pointer; color: var(--ink); }
+  .cm td button:hover { border-color: var(--head); }
   .cm td button.off { background: #dbeafe; color: #1e3a8a; }
   .cm td button.hol { background: #000; color: #fff; }
-  .cm td button.today { border: 2px solid #d64545; font-weight: bold; }
+  .cm td button.today { border: 2px solid var(--bad); font-weight: bold; }
   /* 3ب: قوايم النهارده بتتفتح وتتقفل بسهم */
   .dl { border-bottom: 1px solid #eef1f5; }
   .dl:last-child { border-bottom: 0; }
-  .dl summary { list-style: none; cursor: pointer; padding: 12px 4px; font-size: 17px; font-weight: bold; color: #12365a; user-select: none; }
+  .dl summary { list-style: none; cursor: pointer; padding: 12px 4px; font-size: 17px; font-weight: bold; color: var(--brand); user-select: none; }
   .dl summary::-webkit-details-marker { display: none; }
-  .dl .ar2 { display: inline-block; transition: transform .15s; color: #3b97d3; }
+  .dl .ar2 { display: inline-block; transition: transform .15s; color: var(--head); }
   .dl[open] .ar2 { transform: rotate(-90deg); }
   .dl #lateH { font-size: 13px; font-weight: normal; color: #6b7280; }
-  .dl .n2 { background: #eef1f5; color: #12365a; border-radius: 20px; padding: 1px 10px; font-size: 14px; margin-inline-start: 4px; }
+  .dl .n2 { background: #eef1f5; color: var(--brand); border-radius: 20px; padding: 1px 10px; font-size: 14px; margin-inline-start: 4px; }
   .dl > div { padding: 0 4px 10px; }
   #rep td.num, #rep td.nw { text-align: center; }
   /* 1ب (13/12): النوافذ + الشرح ورا «؟» + كروت الموبايل */
   .mdl { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 12px; }
   .mbox { background: #fff; width: 100%; max-width: 480px; border-radius: 16px; padding: 18px 18px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-height: 90vh; overflow: auto; }
-  .mbox h3 { margin: 0 0 6px; color: #12365a; font-size: 18px; }
+  .mbox h3 { margin: 0 0 6px; color: var(--brand); font-size: 18px; }
   .mbox .mm { color: #5b6575; white-space: pre-line; line-height: 1.7; margin-bottom: 8px; }
   .mbox label { margin-top: 10px; }
   .mbox input, .mbox textarea { width: 100%; min-width: 0; font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #c7ced8; border-radius: 10px; }
@@ -237,7 +239,7 @@
   .mbox .mb { display: flex; gap: 10px; margin-top: 16px; }
   .mbox .mb .btn { flex: 1; }
   .mbox .merr { color: #b42318; font-size: 13px; margin-top: 6px; }
-  .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: #1d2430; color: #fff; padding: 11px 18px; border-radius: 12px; z-index: 210; max-width: 92%; text-align: center; }
+  .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 12px; z-index: 210; max-width: 92%; text-align: center; }
   .toast.ok { background: #146c3c; } .toast.err { background: #b42318; }
   details.help { margin: 0 0 10px; }
   details.help summary { cursor: pointer; color: #2b6cb0; font-size: 14px; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -255,15 +257,15 @@
     #app table.mc thead { display: none; }
     .msort { display: flex; gap: 8px; margin: 4px 0 8px; align-items: center; font-size: 13px; color: #5b6575; }
     .msort select { flex: 1; min-width: 0; padding: 8px 10px; font-size: 15px; }
-    .msort button { width: 44px; height: 40px; border: 1px solid #c7ced8; border-radius: 10px; background: #fff; font-size: 18px; color: #12365a; }
+    .msort button { width: 44px; height: 40px; border: 1px solid #c7ced8; border-radius: 10px; background: #fff; font-size: 18px; color: var(--brand); }
     #app table.mc tbody tr { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0 0 10px; padding: 10px 12px; border: 1px solid #dfe5ec; border-radius: 12px; background: #fff; border-right-width: 5px; }
     #app table.mc tbody td { display: block; flex: 1 1 40%; min-width: 0; padding: 4px 0; border: 0; background: transparent !important; color: inherit; white-space: normal; font-size: 15px; }
     #app table.mc tbody td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; color: #6b7280; min-width: 0; margin-bottom: 1px; }
-    #app table.mc tbody td.ct { flex-basis: 100%; order: -1; font-size: 17px; font-weight: bold; color: #12365a; }
+    #app table.mc tbody td.ct { flex-basis: 100%; order: -1; font-size: 17px; font-weight: bold; color: var(--brand); }
     #app table.mc tbody td.ct::before, #app table.mc tbody td.ca::before { display: none; }
     #app table.mc tbody td.ca { flex-basis: 100%; order: 20; padding-top: 8px; }
     #app table.mc tbody td.muted { flex-basis: 100%; text-align: center; }
-    #app table.mc tbody tr.c-red { background: #fdecec; color: #9b1c1c; border-right-color: #d64545; }
+    #app table.mc tbody tr.c-red { background: #fdecec; color: #9b1c1c; border-right-color: var(--bad); }
     #app table.mc tbody tr.c-yellow { background: #fff3b0; color: #7a5b00; border-right-color: #e0b100; }
     #app table.mc tbody tr.c-black { background: #111; color: #fff; border-right-color: #000; }
     #app table.mc tbody tr.c-black td.ct { color: #fff; }
@@ -284,10 +286,10 @@
     .foldr:not(.open) { display: none !important; }
   }
   /* المرحلة 9: كلاس «in» بتاع الحضور الأخضر كان بيلوّن الصفحة كلها بعد الدخول */
-  body.in { background: #f3f5f8; color: #1d2430; }
+  body.in { background: var(--bg); color: var(--ink); }
   /* المرحلة 9 (13/12): تابات ملونة زي فواصل الملفات */
-  .tabbar { display: flex; gap: 4px; align-items: flex-end; overflow-x: auto; overflow-y: hidden; padding: 14px 6px 0; border-bottom: 4px solid var(--tc, #12365a);
-            position: sticky; top: 0; z-index: 30; background: #f3f5f8; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .tabbar { display: flex; gap: 4px; align-items: flex-end; overflow-x: auto; overflow-y: hidden; padding: 14px 6px 0; border-bottom: 4px solid var(--tc, var(--brand));
+            position: sticky; top: 0; z-index: 30; background: var(--bg); scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
   .tab { flex: none; border: 0; border-radius: 12px 12px 0 0; padding: 9px 14px; font-family: inherit; font-size: 14px; font-weight: bold; color: #fff;
          cursor: pointer; opacity: .6; white-space: nowrap; user-select: none; -webkit-user-select: none; touch-action: pan-x;
          box-shadow: 0 -1px 3px rgba(0,0,0,.15); transition: opacity .15s, padding .15s; }
@@ -323,7 +325,7 @@
     /* 3ب: طباعة جدول مضغوط بدل الكروت */
     .msort, .tabtools, .help > summary, #dX { display: none !important; }
     html, body, #app, .tabp { background: #fff !important; }
-    body::before { content: 'حضور البراق'; display: block; font-size: 12px; color: #6b7280; margin-bottom: 2px; }
+    body::before { content: attr(data-co); display: block; font-size: 12px; color: #6b7280; margin-bottom: 2px; }
     .legend i, tr[class] td, .pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .legend { font-size: 10px; margin: 2px 0 6px; }
     .legend i { width: 11px; height: 11px; }
@@ -335,7 +337,7 @@
     .tg { font-size: 9px; }
     .hint { font-size: 10px; padding: 4px 6px; }
     /* 3ب: طباعة تابات الجداول (الموظفين، الإجازات، الأماكن، التصاريح، البصمات): الجداول بس */
-    body.pgen::before { content: attr(data-ptitle); font-size: 13px; font-weight: bold; color: #12365a; margin-bottom: 6px; }
+    body.pgen::before { content: attr(data-ptitle); font-size: 13px; font-weight: bold; color: var(--brand); margin-bottom: 6px; }
     body.pgen .tabp.on .card:not(:has(.tw)) { display: none !important; }
     body.pgen .tabp.on .card > :not(.tw):not(h2):not(.row) { display: none !important; }
     body.pgen .tabp.on .card > .row:not(:has(> h2)) { display: none !important; }
@@ -350,7 +352,7 @@
 <body>
 <header>
   <img src="upload-41a549e2d55fbdb0.png" alt="">
-  <h1>شاشة المتحكم — حضور البراق</h1>
+  <h1>شاشة المتحكم — <span class="coApp">حضور البراق</span></h1>
   <button id="backApp" class="hide" onclick="location.href='index.html'">↩ التطبيق</button>
   <button id="menuBtn" onclick="toggleMenu(event)" aria-label="القايمة">☰</button>
   <div id="hmenu" class="hmenu">
@@ -364,14 +366,14 @@
 
 <!-- لينكات إيميل الشركة: الموافقة وإدارة المتحكمين -->
 <div id="mail" class="card hide">
-  <h2 id="mlT" style="color:#12365a;margin-top:0"></h2>
+  <h2 id="mlT" style="color:var(--brand);margin-top:0"></h2>
   <div id="mlB" style="line-height:1.9"></div>
   <div class="msg" id="mlMsg"></div>
 </div>
 
 <!-- الدخول -->
 <div id="login" class="card">
-  <div class="banner"><img src="upload-41a549e2d55fbdb0.png" alt="">هذه صفحة المتحكم في نظام الحضور والانصراف لشركة البراق للمقاولات الكهروميكانيكية</div>
+  <div class="banner"><img src="upload-41a549e2d55fbdb0.png" alt="">هذه صفحة المتحكم في نظام الحضور والانصراف لشركة <span class="coTitle">البراق للمقاولات الكهروميكانيكية</span></div>
   <!-- الدخول -->
   <form id="fLogin" class="auth" onsubmit="login(); return false;" autocomplete="on">
     <h2>دخول المتحكم</h2>
@@ -396,7 +398,7 @@
     <label id="jNameL" class="hide">اسمك كامل (رقمك مش في قايمة الموظفين)<input id="jName" name="name" autocomplete="name"></label>
     <label>إيميل جوجل بتاعك (Gmail) — بيتفتحلك بيه السجل على Drive<input id="jEmail" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@gmail.com"></label>
     <label>اسم المستخدم (بالإنجليزي، من غير مسافات)<input id="jU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="مثلاً: ahmed.ali"></label>
-    <label>كلمة السر (6 على الأقل)<input type="password" id="jP" name="new-password" autocomplete="new-password" dir="ltr"></label>
+    <label>كلمة السر (8 على الأقل)<input type="password" id="jP" name="new-password" autocomplete="new-password" dir="ltr"></label>
     <label>اكتب كلمة السر تاني<input type="password" id="jP2" autocomplete="new-password" dir="ltr"></label>
     <div style="margin-top:14px"><button class="btn pri" id="jBtn" type="submit">ابعت الطلب</button></div>
     <div class="msg" id="jMsg"></div>
@@ -407,7 +409,7 @@
     <h2>نسيت كلمة السر</h2>
     <div class="muted">اكتب اسم المستخدم وكلمة سر جديدة. الطلب بيروح لإيميل الشركة، وأول ما يوافق تدخل بالجديدة. لو نسيت اسم المستخدم، صاحب إيميل الشركة يقدر يقولهولك من صفحة إدارة المتحكمين.</div>
     <label>اسم المستخدم<input id="fu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr"></label>
-    <label>كلمة السر الجديدة (6 على الأقل)<input type="password" id="fP" name="new-password" autocomplete="new-password" dir="ltr"></label>
+    <label>كلمة السر الجديدة (8 على الأقل)<input type="password" id="fP" name="new-password" autocomplete="new-password" dir="ltr"></label>
     <label>اكتبها تاني<input type="password" id="fP2" autocomplete="new-password" dir="ltr"></label>
     <div style="margin-top:14px"><button class="btn pri" id="fBtn" type="submit">ابعت الطلب</button></div>
     <div class="msg" id="fMsg"></div>
@@ -429,7 +431,7 @@
     <h2>🔑 تغيير كلمة السر</h2>
     <input type="text" id="cU" name="username" autocomplete="username" style="display:none">
     <label>كلمة السر الحالية<input type="password" id="cOld" autocomplete="current-password" dir="ltr"></label>
-    <label>كلمة السر الجديدة (6 على الأقل)<input type="password" id="cNew" autocomplete="new-password" dir="ltr"></label>
+    <label>كلمة السر الجديدة (8 على الأقل)<input type="password" id="cNew" autocomplete="new-password" dir="ltr"></label>
     <label>اكتبها تاني<input type="password" id="cNew2" autocomplete="new-password" dir="ltr"></label>
     <div style="margin-top:14px;display:flex;gap:10px"><button class="btn pri" type="submit">حفظ</button><button type="button" class="btn sec" onclick="closeChpw()">إلغاء</button></div>
     <div class="msg" id="cMsg"></div>
@@ -584,7 +586,7 @@
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">⚙️ إعدادات الشركة</h2>
     </div>
-    <div class="muted">الورديات والإجازة الأسبوعية والأقسام والحدود. أي تعديل بيتبعت لإيميل الشركة (alborack.it@gmail.com)، ومش بيتحفظ غير لما صاحبه يوافق — وقبل الحفظ بتتاخد نسخة احتياطية. <b>التعديل بيسري على كل البيانات، بما فيها الأيام اللي فاتت</b> (التأخير والساعات والإضافي بيتعاد حسابهم).</div>
+    <div class="muted">الورديات والإجازة الأسبوعية والأقسام والحدود. أي تعديل بيتبعت لإيميل الشركة، ومش بيتحفظ غير لما صاحبه يوافق — وقبل الحفظ بتتاخد نسخة احتياطية. <b>التعديل بيسري على كل البيانات، بما فيها الأيام اللي فاتت</b> (التأخير والساعات والإضافي بيتعاد حسابهم).</div>
     <div id="setPend"></div>
     <div class="muted" id="setMeta" style="margin-top:6px"></div>
     <div id="setBody"><p class="muted">جاري التحميل…</p></div>
@@ -605,7 +607,7 @@
 
   <div class="card">
     <h2>🗄️ الأرشيف</h2>
-    <div class="muted">اختار تاريخ: كل البصمات اللي قبله (والطلبات اللي اتحسمت) بتتقص من الشيت لملف أرشيف منفصل في Drive (فولدر «أرشيف — حضور البراق»). قبلها بتتعمل نسخة احتياطية كاملة. الترقيم مبيتغيرش، و«ملخص السنة» بيفضل يحسب الأيام اللي اتأرشفت. البصمات اللي اتأرشفت متتعدلش من الشاشة دي.</div>
+    <div class="muted">اختار تاريخ: كل البصمات اللي قبله (والطلبات اللي اتحسمت) بتتقص من الشيت لملف أرشيف منفصل في Drive (فولدر «أرشيف — <span class="coApp">حضور البراق</span>»). قبلها بتتعمل نسخة احتياطية كاملة. الترقيم مبيتغيرش، و«ملخص السنة» بيفضل يحسب الأيام اللي اتأرشفت. البصمات اللي اتأرشفت متتعدلش من الشاشة دي.</div>
     <div class="row" style="margin-top:10px;align-items:flex-end">
       <label>أرشف كل اللي قبل يوم<input type="date" id="arcDate"></label>
       <button class="btn pri" id="arcBtn" onclick="archive()">🗄️ أرشفة</button>
@@ -626,7 +628,7 @@
   <!-- المرحلة 7: تصفير واستعادة وحسابات -->
   <div class="card">
     <h2>🧹 تصفير البرنامج</h2>
-    <div class="muted">مفيش حاجة بتتمسح من هنا على طول: الطلب بيروح لإيميل الشركة (alborack.it@gmail.com) وأول ما صاحبه يوافق، البرنامج بياخد نسخة كاملة في Google Drive وبعدين يمسح. حسابات المتحكمين وكلمات السر وموبايل المتحكم مبيتمسحوش.</div>
+    <div class="muted">مفيش حاجة بتتمسح من هنا على طول: الطلب بيروح لإيميل الشركة وأول ما صاحبه يوافق، البرنامج بياخد نسخة كاملة في Google Drive وبعدين يمسح. حسابات المتحكمين وكلمات السر وموبايل المتحكم مبيتمسحوش.</div>
     <div class="row" style="margin-top:12px">
       <label>هتمسح إيه؟<select id="rsScope" onchange="rsScope()">
         <option value="">— اختار —</option>
@@ -651,7 +653,7 @@
       <h2 style="margin:0">♻️ استعادة نسخة احتياطية</h2>
       <button class="btn sec" onclick="refresh(this, loadBackups)">📂 عرض النسخ</button>
     </div>
-    <div class="muted">النسخ دي بتتاخد لوحدها قبل أي تصفير أو استعادة (فولدر «نسخ احتياطية — حضور البراق» في Google Drive). كل نسخة فيها الموظفين والمواقع والسجل والتصاريح وأرشيف السجل وأرشيف التصاريح. الاستعادة بتحط بيانات النسخة مكان البيانات الحالية (والأرشيف معاها)، وبتاخد نسخة من الوضع الحالي قبلها. الاستعادة ومسح أي نسخة محتاجين موافقة إيميل الشركة.</div>
+    <div class="muted">النسخ دي بتتاخد لوحدها قبل أي تصفير أو استعادة (فولدر «نسخ احتياطية — <span class="coApp">حضور البراق</span>» في Google Drive). كل نسخة فيها الموظفين والمواقع والسجل والتصاريح وأرشيف السجل وأرشيف التصاريح. الاستعادة بتحط بيانات النسخة مكان البيانات الحالية (والأرشيف معاها)، وبتاخد نسخة من الوضع الحالي قبلها. الاستعادة ومسح أي نسخة محتاجين موافقة إيميل الشركة.</div>
     <div class="tw scrollbox" style="margin-top:10px"><table>
       <thead><tr><th>الوقت</th><th>النسخة</th><th>طلبها</th><th></th></tr></thead>
       <tbody id="bks"><tr><td colspan="4" class="muted">دوس «عرض النسخ»</td></tr></tbody>
@@ -792,6 +794,24 @@ var PRINT_TABS = null;   // 3ب: بيتملي تحت (طباعة التابات)
 
 var API = 'https://script.google.com/macros/s/AKfycbz8WdHEri76uheF2KlxEf6TmMndfjgIuZB4XXRYYueluY34hw1IE5BZw_l3OBL6cE_RYw/exec';
 var S = null, ME = null, workers = [], current = null;
+
+/* الهوية: اسم الشركة من السيرفر (الافتراضي البراق) — بيتحفظ علشان الصفحة تفتح بالاسم على طول */
+var CO = (function(){ try { var c = JSON.parse(localStorage.getItem('alb_co') || 'null'); if (c && c.name) return c; } catch (e) {} return { name: 'البراق', title: 'البراق للمقاولات الكهروميكانيكية' }; })();
+function coApp(){ return 'حضور ' + CO.name; }
+function coApply(){
+  document.title = 'المتحكم — ' + coApp();
+  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', 'متحكم ' + CO.name);
+  [].forEach.call(document.querySelectorAll('.coApp'), function(e){ e.textContent = coApp(); });
+  [].forEach.call(document.querySelectorAll('.coTitle'), function(e){ e.textContent = CO.title || CO.name; });
+  document.body.dataset.co = coApp();
+}
+function coLoad(){
+  post({ action: 'co_info' }).then(function(r){
+    if (!r || !r.ok || !r.name) return;
+    CO = { name: r.name, title: r.title || r.name }; try { localStorage.setItem('alb_co', JSON.stringify(CO)); } catch (e) {}
+    coApply();
+  }).catch(function(){});
+}
 
 function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
@@ -983,7 +1003,7 @@ function saveMyEmail(){
 
 function waText(w){
   return 'السلام عليكم يا ' + w.name.split(' ')[0] + ' 👋\n' +
-         'ده تطبيق الحضور والانصراف بتاع شركة البراق.\n' +
+         'ده تطبيق الحضور والانصراف بتاع شركة ' + CO.name + '.\n' +
          '١- دوس على اللينك ده: ' + w.link + '\n' +
          '٢- دوس «ثبّت تطبيق الحضور» وبعدين «تثبيت»\n' +
          '٣- كل يوم افتح الأيقونة ودوس «حضور» لما توصل و«انصراف» لما تمشي ✅';
@@ -1811,8 +1831,8 @@ function installApp(){
   var t = ios ? '<b>على الآيفون:</b> افتح الصفحة دي من Safari ← دوس زرار المشاركة ⬆️ تحت ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».'
         : sam ? '<b>متصفح سامسونج:</b> دوس ⋮ في الشريط اللي تحت ← «إضافة صفحة إلى» ← «الشاشة الرئيسية» ← «إضافة».'
               : '<b>على أندرويد (Chrome):</b> دوس ⋮ فوق ← «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق» ← «تثبيت».';
-  if (!ios) t += '<br>لو الاختيار مش ظاهر: امسح أيقونة «حضور البراق» القديمة من الموبايل الأول (ضغطة طويلة ← إلغاء التثبيت)، وبعدين اقفل الصفحة وافتحها تاني.';
-  t += '<br>هتلاقي أيقونة «متحكم البراق» (اللوجو بالقفل). أول دخول اكتب اسم المستخدم وكلمة السر، ولما الموبايل يسألك «حفظ كلمة السر؟» دوس حفظ — بعد كده بيدخلك بالبصمة.';
+  if (!ios) t += '<br>لو الاختيار مش ظاهر: امسح أيقونة «' + esc(coApp()) + '» القديمة من الموبايل الأول (ضغطة طويلة ← إلغاء التثبيت)، وبعدين اقفل الصفحة وافتحها تاني.';
+  t += '<br>هتلاقي أيقونة «' + esc('متحكم ' + CO.name) + '» (اللوجو بالقفل). أول دخول اكتب اسم المستخدم وكلمة السر، ولما الموبايل يسألك «حفظ كلمة السر؟» دوس حفظ — بعد كده بيدخلك بالبصمة.';
   var box = $('app').classList.contains('hide') ? $('howto') : null;
   if (box) { box.innerHTML = t; box.classList.remove('hide'); } else toast(t.replace(/<[^>]+>/g, ''));
 }
@@ -1834,7 +1854,7 @@ function opView(){
     OPK = r.kind;
     mailView(r.title, (r.lines || []).map(function(l){ return '<div>• ' + esc(l) + '</div>'; }).join('') +
       '<div style="margin-top:18px" id="mlBt"><button class="btn wa" onclick="opGo(\'ok\')">✅ موافق</button> ' +
-      '<button class="btn" style="background:#d64545;color:#fff" onclick="opGo(\'no\')">❌ رفض</button></div>' +
+      '<button class="btn" style="background:var(--bad);color:#fff" onclick="opGo(\'no\')">❌ رفض</button></div>' +
       (OPK === 'reset' || OPK === 'restore' || OPK === 'settings' ? '<p class="muted">التنفيذ ممكن ياخد دقيقة — سيب الصفحة مفتوحة لحد ما تظهر النتيجة.</p>' : ''));
   }).catch(function(){ mailView('مفيش نت', '<p>جرّب تفتح اللينك تاني.</p>'); });
 }
@@ -1850,9 +1870,9 @@ function opGo(d, ok){
   }).catch(function(){ msg('mlMsg', 'النت فصل — افتح اللينك تاني علشان تشوف الطلب اتنفّذ ولا لأ', false); });
 }
 function ownView(){
-  mailView('إدارة حسابات المتحكمين — حضور البراق', '<p class="muted">جاري التحميل…</p>');
+  mailView('إدارة حسابات المتحكمين — ' + coApp(), '<p class="muted">جاري التحميل…</p>');
   post({ action: 'own_get', tok: OWT }).then(function(r){
-    if (!r || !r.ok) { mailView('اللينك ده مش شغال', '<p>افتح آخر إيميل من «حضور البراق».</p>'); return; }
+    if (!r || !r.ok) { mailView('اللينك ده مش شغال', '<p>افتح آخر إيميل من «' + esc(coApp()) + '».</p>'); return; }
     OWU = r.users || [];
     var h = '<p class="muted">الإيقاف بيقفل دخوله فورًا (حتى لو كان داخل)، والرجوع بيرجّعه بنفس كلمة السر. المسح بيشيل الحساب خالص.</p>';
     h += OWU.length ? '<table style="width:100%;border-collapse:collapse"><tr><th style="text-align:right">المتحكم</th><th style="text-align:right">الحالة</th><th style="text-align:right">آخر دخول</th><th></th></tr>' +
@@ -1862,10 +1882,20 @@ function ownView(){
           (x.active ? '<button class="btn sec sm" onclick="ownAct(\'off\',' + i + ')">⛔ إيقاف</button>' : '<button class="btn sec sm" onclick="ownAct(\'on\',' + i + ')">رجّعه</button>') +
           ' <button class="btn sec sm" onclick="ownAct(\'del\',' + i + ')">🗑️ مسح</button></td></tr>';
       }).join('') + '</table>' : '<p>لسه مفيش حسابات متحكمين.</p>';
+    h += '<hr style="border:0;border-top:1px solid #eef1f5;margin:16px 0"><p class="muted">لو حد غريب ممكن يكون شاف إيميل فيه لينك الصفحة دي، جدّد اللينك: القديم (واللي في كل الإيميلات القديمة) هيبطل، والجديد هيتبعت على إيميل الشركة.</p>' +
+      '<button class="btn sec sm" onclick="ownRegen()">🔄 تجديد لينك الصفحة دي</button>';
     if ((r.pending || []).length) h += '<h3>طلبات مستنية موافقتك</h3><ul>' + r.pending.map(function(p){
       return '<li>' + esc(p.title) + ' — <a href="admin.html?op=' + encodeURIComponent(p.tok) + '">افتح</a></li>'; }).join('') + '</ul>';
     $('mlB').innerHTML = h;
   }).catch(function(){ mailView('مفيش نت', '<p>جرّب تفتح اللينك تاني.</p>'); });
+}
+function ownRegen(ok){
+  if (ok !== true) { uiConfirm('تجديد اللينك؟\nاللينك ده هيبطل، والجديد هيوصل على إيميل الشركة.', '🔄 تجديد').then(function(y){ if (y) ownRegen(true); }); return; }
+  msg('mlMsg', 'جاري التجديد…', true);
+  post({ action: 'own_regen', tok: OWT }).then(function(r){
+    if (r && r.ok) { mailView('اتجدد اللينك ✔', '<p>' + esc(r.msg) + '</p>'); return; }
+    msg('mlMsg', (r && (r.msg || r.error)) || 'حصلت مشكلة', false);
+  }).catch(function(){ msg('mlMsg', 'مفيش نت — جرّب تاني', false); });
 }
 function ownAct(a, i, ok){
   var x = OWU[i]; if (!x) return;
@@ -1942,7 +1972,7 @@ function csvReport(){
   var rows = report.map(function(x){ return [x.code, x.name, x.dept].concat(ms ? [x.shift] : []).concat([x.days, x.absent, x.rest, x.late_n, x.late_min, x.late_perm, x.hrs, x.ot, x.offwork, x.brk, x.alw]).map(q).join(','); });
   var blob = new Blob(['\ufeff' + [head.join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'تقرير حضور البراق ' + $('rpMonth').value + '.csv';
+  a.download = 'تقرير ' + coApp() + ' ' + $('rpMonth').value + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function printReport(){ if (!reportInfo) { msg('rpMsg', 'استنى التقرير يتحسب الأول'); return; } printAs('landscape'); }
@@ -1957,7 +1987,7 @@ function printTab(){
     extra = ' — ' + (w && w.value ? w.options[w.selectedIndex].text : 'كل الموظفين') + (f ? ' — من ' + f.split('-').reverse().join('/') : '') + (to ? ' لحد ' + to.split('-').reverse().join('/') : '');
   }
   var now = new Date();
-  document.body.dataset.ptitle = 'حضور البراق — ' + t[1] + extra + ' — ' + cairo(now).split('-').reverse().join('/') + ' ' + cairo(now, 'time');
+  document.body.dataset.ptitle = coApp() + ' — ' + t[1] + extra + ' — ' + cairo(now).split('-').reverse().join('/') + ' ' + cairo(now, 'time');
   document.body.classList.add('pgen');
   printAs(t[0]);
 }
@@ -2125,9 +2155,9 @@ function hideEmHint(){ $('emHint').classList.add('hide'); try { localStorage.set
 
 /* ============ المرحلة 9 (13/12): التابات + الحضور اليومي + الإجازات الرسمية + السجل جوه الصفحة ============ */
 var TABS = [
-  { id: 'dash',     t: '📊 النهارده',          c: '#12365a', wide: true },
+  { id: 'dash',     t: '📊 النهارده',          c: 'var(--brand)', wide: true },
   { id: 'reqs',     t: '📋 طلبات التصاريح',    c: '#c0392b', wide: true },
-  { id: 'punches',  t: '✍️ البصمات: مراجعة وتعديل', c: '#1f9d55', wide: true },
+  { id: 'punches',  t: '✍️ البصمات: مراجعة وتعديل', c: 'var(--ok)', wide: true },
   { id: 'places',   t: '📍 الأماكن والمواقع',   c: '#8e44ad' },
   { id: 'workers',  t: '👥 الموظفين',           c: '#2b6cb0' },
   { id: 'hols',     t: '🎉 الإجازات الرسمية',   c: '#111827' },
@@ -2182,7 +2212,7 @@ function showTab(id){
   document.querySelectorAll('.tabp').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-tab') === id); });
   [].forEach.call($('tabbar').children, function(el){ el.classList.toggle('on', el.getAttribute('data-id') === id); });
   var t = TABS.find(function(x){ return x.id === id; });
-  $('tabbar').style.setProperty('--tc', t ? t.c : '#12365a');
+  $('tabbar').style.setProperty('--tc', t ? t.c : 'var(--brand)');
   var on = $('tabbar').querySelector('.tab.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
   setTimeout(fitBoxes, 0);
   if (!TAB_LOADED[id]) {
@@ -2401,7 +2431,7 @@ function csvLogv(){
   var blob = new Blob(['﻿' + [head.join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'سجل حضور البراق ' + $('lvMonth').value + ($('lvWorker').value ? ' ' + $('lvWorker').value : '') + '.csv';
+  a.download = 'سجل ' + coApp() + ' ' + $('lvMonth').value + ($('lvWorker').value ? ' ' + $('lvWorker').value : '') + '.csv';
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
@@ -2457,8 +2487,12 @@ function setRender(){
   // الشركة
   h += '<div class="setsec"><h3>🏢 الشركة</h3><div class="row">' +
     '<label>اسم الشركة<input class="nm" id="stName" value="' + esc(w.company_name) + '" maxlength="60"></label>' +
+    '<label>الاسم الكامل (فوق في تطبيق الموظف وصفحة الدخول)<input class="nm" id="stTitle" value="' + esc(w.company_title || '') + '" maxlength="80"></label>' +
     '<label>بداية يوم الشغل (الانصراف قبلها بيتحسب على اليوم اللي قبله)<input class="tm" type="time" id="stDay" value="' + esc(w.day_start) + '"></label>' +
-    '</div><div class="muted" style="margin-top:6px">اسم الشركة هيظهر في الصفحتين في المرحلة الجاية (3ج).</div></div>';
+    '</div><div class="muted" style="margin-top:6px">الاسم بيظهر في الصفحتين والإيميلات وأسماء ملفات النسخ والأرشيف.</div></div>';
+  // الأمان: ربط الموبايل
+  h += '<div class="setsec"><h3>🔒 الأمان</h3><label class="opt"><input type="checkbox" id="stDev"' + (w.strict_device ? ' checked' : '') + '> ارفض البصمة من موبايل غير الموبايل المربوط بالموظف</label>' +
+    '<div class="muted" style="margin-top:6px">كل موظف بيتربط بأول موبايل يبصم منه. لو الاختيار ده شغال: أي بصمة أو طلب راحة من موبايل تاني بيترفض، والموظف لازم يكلّمك تفك ربط موبايله من «👥 الموظفين» (📵 فك الربط) وبعدين يبصم من الموبايل الجديد. لو مقفول (زي دلوقتي): البصمة من موبايل تاني بتتسجل وبيتكتب عليها «جهاز مختلف».</div></div>';
   // الورديات
   h += '<div class="setsec"><h3>⏰ الورديات</h3><div class="muted" style="margin-bottom:8px">أول وردية هي الأساسية: أي موظف ملهوش وردية ولا قسمه ليه وردية بياخدها. وردية موظف معيّن بتتختار من جدول «👥 الموظفين» (بتظهر هناك لما يبقى فيه أكتر من وردية).</div>';
   w.shifts.forEach(function(t, i){
@@ -2505,6 +2539,8 @@ function setCollect(){
   var w = SETW, q = function(sel){ return document.querySelectorAll('#setBody ' + sel); };
   if (!w || !$('stName')) return w;
   w.company_name = $('stName').value; w.day_start = $('stDay').value;
+  if ($('stTitle')) w.company_title = $('stTitle').value;
+  if ($('stDev')) w.strict_device = $('stDev').checked;
   [].forEach.call(q('[data-sh]'), function(el){ w.shifts[Number(el.getAttribute('data-sh'))][el.getAttribute('data-k')] = el.value; });
   w.off_days = [].filter.call(q('[data-off]'), function(el){ return el.checked; }).map(function(el){ return Number(el.getAttribute('data-off')); });
   [].forEach.call(q('[data-dp]'), function(el){ w.depts[Number(el.getAttribute('data-dp'))].name = el.value; });
@@ -2544,7 +2580,7 @@ function setSend(){
     if (d.orig && d.orig !== n) ren[d.orig] = n;
   });
   var adm = w.dept_admin; Object.keys(ren).forEach(function(k){ if (adm === k) adm = ren[k]; });
-  var set = { company_name: w.company_name, day_start: w.day_start, shifts: w.shifts, off_days: w.off_days, depts: depts, dept_admin: adm, dept_shift: ds };
+  var set = { company_name: w.company_name, company_title: w.company_title || '', strict_device: !!w.strict_device, day_start: w.day_start, shifts: w.shifts, off_days: w.off_days, depts: depts, dept_admin: adm, dept_shift: ds };
   Object.keys(SETR.limits).forEach(function(k){ set[k] = w[k]; });
   $('setBtn').disabled = true; msg('setMsg', 'جاري الإرسال…', true);
   api({ action: 'admin_settings_req', set: set, renames: ren }).then(function(r){
@@ -2564,7 +2600,7 @@ if (QP.get('demo') === '1') {
               admin_tabs: { ok: true, tabs: null },
               admin_settings: { ok: true, meta: null, pending: null, dept_count: { 'الإدارة': 3, 'الصاج': 4, 'المقاولات': 5 }, shift_count: {},
                 limits: { default_radius_m: [10, 5000, 'نصف قطر الموقع لو مالوش (متر)'], block_hours: [1, 23, 'المنع بين بصمتين من نفس النوع (ساعة)'], rest_max_days: [1, 90, 'أطول راحة في طلب واحد (يوم)'], rest_back_days: [0, 60, 'أقدم يوم راحة ينفع يتطلب (يوم لورا)'], manual_max_days: [1, 365, 'أقدم بصمة يدوية مسموحة (يوم)'], hol_max_days: [1, 60, 'أطول إجازة رسمية في سطر واحد (يوم)'], session_days: [1, 365, 'مدة دخول المتحكم (يوم)'], op_hours: [1, 168, 'صلاحية لينك الموافقة بالإيميل (ساعة)'] },
-                set: { company_name: 'البراق', day_start: '08:00', shifts: [{ id: 'main', name: 'الوردية الأساسية', in_from: '08:00', in_to: '09:03', late_from: '08:00', out_from: '16:45', out_to: '20:00', reg_hours: 8, break_after_hours: 5 }],
+                set: { company_name: 'البراق', company_title: 'البراق للمقاولات الكهروميكانيكية', strict_device: false, day_start: '08:00', shifts: [{ id: 'main', name: 'الوردية الأساسية', in_from: '08:00', in_to: '09:03', late_from: '08:00', out_from: '16:45', out_to: '20:00', reg_hours: 8, break_after_hours: 5 }],
                   off_days: [5], depts: ['الإدارة', 'السائقين', 'الصاج', 'الجريلات', 'المقاولات'], dept_admin: 'الإدارة', dept_shift: {}, default_radius_m: 300, block_hours: 14, rest_max_days: 31, rest_back_days: 7, manual_max_days: 62, hol_max_days: 31, session_days: 30, op_hours: 72 } },
               admin_settings_req: { ok: true, sent: true, lines: ['(معاينة) مفيش حاجة اتبعتت'] },
               admin_dash: { ok: true, date: '2026-12-14', day: 'الاتنين', dmy: '14/12/2026', off: false, hol: '', active: 15, present: 11, out: 3, absent: 3, rest: 1, late: 4, pend: 2, unk: 1, at: '10:30 ص',
@@ -2591,6 +2627,7 @@ if (QP.get('demo') === '1') {
   try { sessionStorage.setItem('alb_s', 'demo'); sessionStorage.removeItem('alb_me'); } catch (e) {}
 }
 (function(){
+  coApply(); coLoad();   // الهوية
   if (OPT) { opView(); return; }
   if (OWT) { ownView(); return; }
   S = getS();
