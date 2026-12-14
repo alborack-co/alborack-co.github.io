@@ -109,6 +109,9 @@
 .etabs button.on{background:#12365a;color:#fff}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#5b6575;margin-bottom:8px}
 .mhead b{color:#12365a;font-size:17px}
+.mtog{display:flex;gap:8px;margin-bottom:10px}
+.mtog button{flex:1;border:1px solid #c7ced8;background:#fff;color:#12365a;border-radius:12px;padding:10px 6px;font-size:15px;font-family:inherit;font-weight:bold}
+.mtog button.on{background:#12365a;color:#fff;border-color:#12365a}
 .mzoom{overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);touch-action:pan-x pan-y}
 .mt{width:100%;border-collapse:collapse;font-size:15px}
 .mt th{background:#3b97d3;color:#fff;font-weight:bold;padding:9px 6px;position:sticky;top:0;text-align:center;white-space:nowrap}
@@ -303,6 +306,7 @@ html,body{overscroll-behavior-y:contain}
 
   <!-- المرحلة 9 + 1أ: سجل حضورك لهذا الشهر (عرض بس) + طلباتي -->
   <div id="month" class="hide">
+    <div class="mtog"><button id="mCur" class="on" onclick="mPick(false)">الشهر ده</button><button id="mPrev" onclick="mPick(true)">الشهر اللي فات</button></div>
     <div class="mhead"><b id="mTitle">سجل حضورك لهذا الشهر</b><span id="mAt"></span></div>
     <div class="mstats"><div><span>أيام الحضور</span><b id="msD">–</b></div><div><span>مرات التأخير</span><b id="msL">–</b></div><div><span>ساعات الإضافي</span><b id="msO">–</b></div></div>
     <div class="mleg"><span><i style="background:#fdecec"></i>📍 مكان مش متسجل</span><span><i style="background:#fff3b0"></i>⏳ تصريح مستني أو مرفوض</span><span><i style="background:#000"></i>🎉 إجازة رسمية</span><span><i style="background:#dbeafe"></i>🌴 راحة أو إجازة أسبوعية</span></div>
@@ -813,7 +817,7 @@ function mRender(r){
   $('mAt').textContent = r.at ? 'آخر تحديث ' + r.at : '';
   $('msD').textContent = r.days || 0; $('msL').textContent = r.late || 0; $('msO').textContent = fmtH(r.ot);
   var rows = r.rows || [];
-  if (!rows.length) { $('mList').innerHTML = '<div class="card last">لسه مفيش بصمات الشهر ده</div>'; return; }
+  if (!rows.length) { $('mList').innerHTML = '<div class="card last">' + (r.prev ? 'مفيش بصمات في الشهر ده' : 'لسه مفيش بصمات الشهر ده') + '</div>'; return; }
   $('mList').innerHTML = rows.map(function(x){
     var t = function(tm, tg){ return tm ? escH(tm) + (tg ? ' ⏳' : '') : '—'; };
     var tags = [x.in_tag, x.out_tag].filter(function(v){ return v; });
@@ -841,15 +845,21 @@ function myReqs(){
     }).join('');
   }).catch(function(){ $('myReqs').innerHTML = '<div class="last">مفيش نت</div>'; });
 }
+var M_PREV = false, M_SEQ = 0;   // سجل الشهر: الحالي (false) أو اللي فات (true)
+function mPick(p){ M_PREV = !!p; openMonth(); }
 function openMonth(){
   show('month'); mApply();
-  var c = null; try { c = JSON.parse(store('alb_month_' + String(token).slice(-8)) || 'null'); } catch (e) {}
-  if (c && c.ok && c.rows && c.rows[0] && 'dn' in c.rows[0]) mRender(c); else $('mList').innerHTML = '<div class="card"><div class="spin"></div></div>';
+  var prev = M_PREV, seq = ++M_SEQ, key = 'alb_month_' + (prev ? 'p_' : '') + String(token).slice(-8);
+  $('mCur').classList.toggle('on', !prev); $('mPrev').classList.toggle('on', prev);
+  $('mTitle').textContent = prev ? 'سجل حضورك للشهر اللي فات' : 'سجل حضورك لهذا الشهر'; $('mAt').textContent = '';
+  var c = null; try { c = JSON.parse(store(key) || 'null'); } catch (e) {}
+  if (c && c.ok && c.rows && (!c.rows[0] || 'dn' in c.rows[0])) mRender(c); else { $('msD').textContent = $('msL').textContent = $('msO').textContent = '–'; $('mList').innerHTML = '<div class="card"><div class="spin"></div></div>'; }
   myReqs();
-  api({ action: 'my_month', t: token }).then(function(r){
+  api({ action: 'my_month', t: token, prev: prev }).then(function(r){
+    if (seq !== M_SEQ) return;   // اختار شهر تاني قبل ما الرد يوصل
     if (!r || !r.ok) { $('mAt').textContent = (r && r.error) || 'حصلت مشكلة'; return; }
-    store('alb_month_' + String(token).slice(-8), JSON.stringify(r)); mRender(r);
-  }).catch(function(){ $('mAt').textContent = 'مفيش نت — اللي ظاهر آخر نسخة اتحملت'; });
+    store(key, JSON.stringify(r)); mRender(r);
+  }).catch(function(){ if (seq === M_SEQ) $('mAt').textContent = 'مفيش نت — اللي ظاهر آخر نسخة اتحملت'; });
 }
 /* تكبير وتصغير الجدول بصباعين (الصفحة نفسها متقفلة على التكبير علشان زراير البصمة) */
 (function(){
