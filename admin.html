@@ -334,6 +334,16 @@
     tr { page-break-inside: avoid; }
     .tg { font-size: 9px; }
     .hint { font-size: 10px; padding: 4px 6px; }
+    /* 3ب: طباعة تابات الجداول (الموظفين، الإجازات، الأماكن، التصاريح، البصمات): الجداول بس */
+    body.pgen::before { content: attr(data-ptitle); font-size: 13px; font-weight: bold; color: #12365a; margin-bottom: 6px; }
+    body.pgen .tabp.on .card:not(:has(.tw)) { display: none !important; }
+    body.pgen .tabp.on .card > :not(.tw):not(h2):not(.row) { display: none !important; }
+    body.pgen .tabp.on .card > .row:not(:has(> h2)) { display: none !important; }
+    body.pgen .tabp.on .card > .row > :not(h2) { display: none !important; }
+    body.pgen .tabp.on .card { margin-bottom: 10px; }
+    body.pgen .phide, body.pgen .pctl { display: none !important; }
+    body.pgen td .btn, body.pgen td button, body.pgen td a[href*="maps"] { display: none !important; }
+    body.pgen tr.stopped { opacity: 1; }
   }
 </style>
 </head>
@@ -428,7 +438,7 @@
 
 <div id="app" class="wrap hide">
   <div class="tabbar" id="tabbar"></div>
-  <div class="tabtools noprint"><button class="btn sec" id="refAll" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 تحديث</button><button class="btn sec hide" id="hideAll" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button></div>
+  <div class="tabtools noprint"><button class="btn sec" id="refAll" onclick="refreshTab(this)" title="تحديث التاب المفتوح">🔄 تحديث</button><button class="btn sec hide" id="hideAll" onclick="reqHideAll(this)" title="بيخفي كل الطلبات اللي اتحسمت من الشاشة (بتفضل في الشيت)">🙈 إخفاء الكل</button><button class="btn sec hide" id="prtBtn" onclick="printTab()" title="طباعة جدول التاب ده">🖨️ طباعة</button></div>
   <div class="tabhint">اسحب أي تاب يمين أو شمال علشان تغيّر الترتيب (على الموبايل: ضغطة طويلة وبعدين اسحب) — الترتيب بيتحفظ لحسابك.</div>
   <div id="emHint" class="hint hide"><button class="x" onclick="hideEmHint()" aria-label="إخفاء">✕</button>📧 ضيف إيميل جوجل بتاعك من كارت «👥 حسابات المتحكمين» تحت — هو اللي هيتفتحلك بيه السجل على Drive.</div>
   <section class="tabp" data-tab="reqs">
@@ -777,6 +787,8 @@
 </div>
 
 <script>
+var PRINT_TABS = null;   // 3ب: بيتملي تحت (طباعة التابات)
+
 var API = 'https://script.google.com/macros/s/AKfycbz8WdHEri76uheF2KlxEf6TmMndfjgIuZB4XXRYYueluY34hw1IE5BZw_l3OBL6cE_RYw/exec';
 var S = null, ME = null, workers = [], current = null;
 
@@ -1885,6 +1897,45 @@ function csvReport(){
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function printReport(){ if (!reportInfo) { msg('rpMsg', 'استنى التقرير يتحسب الأول'); return; } printAs('landscape'); }
+/* 3ب: طباعة تابات الجداول — زرار واحد تحت «تحديث» */
+PRINT_TABS = { workers: ['portrait', '👥 الموظفين'], hols: ['portrait', '🎉 الإجازات الرسمية'], places: ['portrait', '📍 الأماكن والمواقع'],
+  reqs: ['landscape', '📋 طلبات التصاريح'], punches: ['landscape', '✍️ البصمات'] };
+function printTab(){
+  var t = PRINT_TABS[CUR_TAB]; if (!t) return;
+  var extra = '';
+  if (CUR_TAB === 'punches') {
+    var w = $('pWorker'), f = $('pFrom').value, to = $('pTo').value;
+    extra = ' — ' + (w && w.value ? w.options[w.selectedIndex].text : 'كل الموظفين') + (f ? ' — من ' + f.split('-').reverse().join('/') : '') + (to ? ' لحد ' + to.split('-').reverse().join('/') : '');
+  }
+  var now = new Date();
+  document.body.dataset.ptitle = 'حضور البراق — ' + t[1] + extra + ' — ' + cairo(now).split('-').reverse().join('/') + ' ' + cairo(now, 'time');
+  document.body.classList.add('pgen');
+  printAs(t[0]);
+}
+/* قبل الطباعة: نشيل أعمدة الإجراءات، ونكتب قيمة أي اختيار أو خانة بدلها */
+function prepPrint(){
+  var sec = document.querySelector('.tabp.on'); if (!sec) return;
+  sec.querySelectorAll('table').forEach(function(tb){
+    var ths = [].slice.call(tb.querySelectorAll('thead th'));
+    var drop = ths.map(function(th, k){ var x = th.textContent.replace(/[⇅▲▼]/g, '').trim(); return !x || x === 'إجراءات' || x === 'على الخريطة'; });
+    ths.forEach(function(th, k){ if (drop[k]) th.classList.add('phide'); });
+    [].forEach.call(tb.tBodies[0] ? tb.tBodies[0].rows : [], function(tr){
+      [].forEach.call(tr.cells, function(td, k){ if (drop[k] && td.colSpan === 1) td.classList.add('phide'); });
+    });
+    tb.querySelectorAll('td select, td input').forEach(function(el){
+      var v = el.tagName === 'SELECT' ? (el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : '') :
+              (el.type === 'checkbox' ? (el.checked ? '✔' : '—') : el.value);
+      var sp = document.createElement('span'); sp.className = 'pv'; sp.textContent = v;
+      el.classList.add('pctl'); el.parentNode.insertBefore(sp, el);
+    });
+  });
+}
+function unprepPrint(){
+  document.querySelectorAll('.pv').forEach(function(x){ x.remove(); });
+  document.querySelectorAll('.phide, .pctl').forEach(function(x){ x.classList.remove('phide'); x.classList.remove('pctl'); });
+  document.body.classList.remove('pgen');
+}
+
 /* 3ب: الطباعة جدول (مش كروت الموبايل) — بنشيل «mc» من الجداول وقت الطباعة، واتجاه الورقة حسب التقرير */
 function printAs(dir){
   var st = $('pageDir'); if (!st) { st = document.createElement('style'); st.id = 'pageDir'; document.head.appendChild(st); }
@@ -1893,8 +1944,10 @@ function printAs(dir){
 }
 window.addEventListener('beforeprint', function(){
   document.querySelectorAll('table.mc').forEach(function(t){ t.classList.remove('mc'); t.classList.add('mc-p'); });
+  if (document.body.classList.contains('pgen')) prepPrint();
 });
 window.addEventListener('afterprint', function(){
+  unprepPrint();
   document.querySelectorAll('table.mc-p').forEach(function(t){ t.classList.remove('mc-p'); t.classList.add('mc'); });
   var st = $('pageDir'); if (st) st.textContent = '';
 });
@@ -2072,6 +2125,7 @@ function initTabs(){
 }
 function showTab(id){
   if ($('hideAll')) $('hideAll').classList.toggle('hide', id !== 'reqs');   // 3ب: إخفاء الكل في تاب التصاريح بس
+  if ($('prtBtn')) $('prtBtn').classList.toggle('hide', !(PRINT_TABS && PRINT_TABS[id]));   // 3ب: طباعة التاب
   CUR_TAB = id; try { localStorage.setItem('alb_tab', id); } catch (e) {}
   document.querySelectorAll('.tabp').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-tab') === id); });
   [].forEach.call($('tabbar').children, function(el){ el.classList.toggle('on', el.getAttribute('data-id') === id); });
