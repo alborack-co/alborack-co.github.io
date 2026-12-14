@@ -175,6 +175,7 @@
   <button id="etP" class="on" onclick="home()">🖐️ البصمة</button>
   <button id="etM" onclick="openMonth()">📅 سجل الشهر</button>
   <button id="etA" class="hide" onclick="openAppr()">🛡️ المصرح<span class="n hide" id="etAn"></span></button>
+  <button id="etC" class="hide" onclick="location.href='admin.html?from=app'">🖥️ المتحكم</button>
 </div>
 
 <main>
@@ -517,6 +518,7 @@ function lastLine(){
   var l = boot && boot.last;
   codeLine();
   $('last').textContent = ''; todayCard();   // 1أ
+  $('etC').classList.toggle('hide', !(boot && boot.ctl));   // 1ب: شاشة المتحكم من جوه التطبيق
   // اللي اتسجل (أو اتطلب) من أقل من 14 ساعة يتقفل، والتاني يفضل مفتوح.
   // المرحلة 6: الطلب المستني عمره ما يقفل الزرار التاني — الانصراف مسموح حتى لو الحضور لسه مستني
   var recent = l && l.iso && (Date.now() - new Date(l.iso).getTime()) < BLOCK_HOURS * 3600000;
