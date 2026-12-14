@@ -1177,7 +1177,7 @@ function renderSites(){
   if (!sites.length) { $('sites').innerHTML = '<tr><td colspan="7" class="muted">لسه مفيش مواقع</td></tr>'; return; }
   var appr = workers.filter(function(w){ return w.approver && w.active; });
   $('sites').innerHTML = sites.map(function(s, i){
-    return '<tr class="' + (s.active ? '' : 'stopped') + '"><td class="nw"><b>' + esc(s.name) + '</b></td><td class="nw"><input class="pct" id="rad' + i + '" type="number" min="10" max="5000" step="5" value="' + esc(s.radius) + '"' +
+    return '<tr class="' + (s.active ? '' : 'stopped') + '"><td class="nw"><b>' + esc(s.name) + '</b> <button class="btn sec sm noprint" onclick="renameSite(' + i + ')" title="تعديل اسم الموقع">✏️</button></td><td class="nw"><input class="pct" id="rad' + i + '" type="number" min="10" max="5000" step="5" value="' + esc(s.radius) + '"' +
         ' oninput="$(\'svr' + i + '\').classList.remove(\'hide\')" onkeydown="if(event.key===\'Enter\')saveRadius(' + i + ')"> م ' +
         '<button class="btn pri sm hide" id="svr' + i + '" onclick="saveRadius(' + i + ')">💾 حفظ</button></td>' +
       '<td class="nw"><input class="pct" id="pct' + i + '" type="number" min="0" max="200" step="0.5" value="' + esc(s.allowance || 0) + '"' +
@@ -1277,6 +1277,24 @@ function newSiteGo(v){
       }).catch(function(){ msg('sitesMsg', ''); newSite(v, 'مفيش نت — جرّب تاني'); });
     });
   }).catch(function(){ msg('sitesMsg', ''); newSite(v, 'مفيش نت — جرّب تاني'); });
+}
+/* ---- تعديل اسم موقع (البصمات والطلبات القديمة بتاخد الاسم الجديد) ---- */
+function renameSite(i, v, err){
+  var s = sites[i]; if (!s) return;
+  if (v === undefined) {
+    ask({ title: '✏️ اسم موقع «' + s.name + '»', msg: 'البصمات وطلبات التصاريح القديمة اللي على الموقع ده هتاخد الاسم الجديد.', err: err || '',
+          fields: [{ k: 'v', label: 'الاسم الجديد', value: s.name, min: 2 }], ok: 'حفظ' })
+      .then(function(x){ if (x) renameSite(i, x.v); });
+    return;
+  }
+  v = String(v).trim().replace(/\s+/g, ' ');
+  if (v === s.name) return;
+  msg('sitesMsg', 'جاري الحفظ…', true);
+  api({ action: 'admin_site_rename', name: s.name, new_name: v }).then(function(r){
+    if (!r.ok) { msg('sitesMsg', ''); renameSite(i, undefined, r.error); return; }
+    msg('sitesMsg', 'الموقع «' + s.name + '» بقى اسمه «' + r.name + '» ✔ — واتحدّث ' + r.log + ' بصمة و' + r.reqs + ' طلب', true);
+    loadSites();
+  }).catch(function(){ msg('sitesMsg', 'مفيش نت — جرّب تاني'); });
 }
 function delSite(i, ok){
   var s = sites[i];
