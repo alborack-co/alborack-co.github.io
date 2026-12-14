@@ -191,6 +191,9 @@
   .wk .c b { color: #12365a; font-size: 14px; margin-bottom: 3px; }
   .ll { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid #eef1f5; }
   .ll .m { color: #b42318; font-weight: bold; white-space: nowrap; }
+  /* 3ب: ✕ جنب تاريخ الحضور اليومي */
+  .dwrap { display: inline-flex; align-items: center; gap: 6px; }
+  .dx { border: 1px solid #f0b4b4; background: #fdecec; color: #b42318; border-radius: 8px; width: 34px; height: 34px; font-size: 16px; cursor: pointer; font-family: inherit; flex: none; }
   /* 3ب: تقويم السنة */
   .cyear { display: flex; align-items: center; gap: 8px; }
   .cyear b { font-size: 22px; color: #12365a; min-width: 60px; text-align: center; }
@@ -687,7 +690,7 @@
     <div class="row noprint" style="justify-content:space-between;margin-bottom:6px">
       <h2 style="margin:0">🗓️ الحضور اليومي</h2>
       <div class="row">
-        <label>اليوم<input type="date" id="dDate" onchange="loadDaily()" style="min-width:0"></label>
+        <label>اليوم<span class="dwrap"><input type="date" id="dDate" onchange="FROM_CAL=false;loadDaily()" style="min-width:0"><button type="button" class="dx hide" id="dX" onclick="dailyClear()" title="رجوع للنهارده">✕</button></span></label>
         <label class="opt"><input type="checkbox" id="dAbs" onchange="loadDaily()"> اعرض اللي مبصموش</label>
         <button class="btn pri" onclick="printDaily()">🖨️ طباعة</button>
       </div>
@@ -1466,7 +1469,14 @@ function renderCal(){
     (hl.length ? '<br>الإجازات الرسمية: ' + hl.map(function(h){ return esc(h.name) + ' (' + esc(h.from.slice(8, 10) + '/' + h.from.slice(5, 7)) + (h.to && h.to !== h.from ? ' – ' + esc(h.to.slice(8, 10) + '/' + h.to.slice(5, 7)) : '') + ')'; }).join('، ')
       : '<br><span class="muted">مفيش إجازات رسمية متسجلة للسنة دي — ضيفها من تاب «🎉 الإجازات الرسمية».</span>');
 }
-function calOpen(ymd){ $('dDate').value = ymd; TAB_LOADED.daily = false; goTab('daily'); }
+var FROM_CAL = false;
+function calOpen(ymd){ $('dDate').value = ymd; FROM_CAL = true; TAB_LOADED.daily = false; goTab('daily'); }
+/* 3ب: ✕ جنب التاريخ — يرجّع النهارده، ولو جاي من التقويم يرجّعلك التقويم */
+function dailyClear(){
+  $('dDate').value = cairo(new Date());
+  var back = FROM_CAL; FROM_CAL = false;
+  if (back) { TAB_LOADED.daily = false; goTab('cal'); } else loadDaily();
+}
 
 /* 3ب: زرار تحديث واحد فوق — بيحدّث كل اللي في التاب المفتوح */
 var TAB_LOADERS = {
@@ -2114,6 +2124,7 @@ function tmin(s){   // '08:05 ص' ← دقايق (علشان الترتيب)
 }
 function loadDaily(){
   if (!$('dDate').value) $('dDate').value = cairo(new Date());
+  $('dX').classList.toggle('hide', $('dDate').value === cairo(new Date()));   // 3ب: ✕ لما التاريخ مش النهارده
   $('daily').innerHTML = '<tr><td colspan="7" class="muted">جاري التحميل…</td></tr>';
   return api({ action: 'admin_daily', date: $('dDate').value, absent: $('dAbs').checked }).then(function(r){
     if (!r.ok) { msg('dMsg', r.error); return false; }
