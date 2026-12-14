@@ -2124,7 +2124,7 @@ function tmin(s){   // '08:05 ص' ← دقايق (علشان الترتيب)
 }
 function loadDaily(){
   if (!$('dDate').value) $('dDate').value = cairo(new Date());
-  $('dX').classList.toggle('hide', $('dDate').value === cairo(new Date()));   // 3ب: ✕ لما التاريخ مش النهارده
+  $('dX').classList.toggle('hide', !FROM_CAL && $('dDate').value === cairo(new Date()));   // 3ب: ✕ لما جاي من التقويم أو التاريخ مش النهارده
   $('daily').innerHTML = '<tr><td colspan="7" class="muted">جاري التحميل…</td></tr>';
   return api({ action: 'admin_daily', date: $('dDate').value, absent: $('dAbs').checked }).then(function(r){
     if (!r.ok) { msg('dMsg', r.error); return false; }
