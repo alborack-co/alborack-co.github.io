@@ -191,6 +191,27 @@
   .wk .c b { color: #12365a; font-size: 14px; margin-bottom: 3px; }
   .ll { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid #eef1f5; }
   .ll .m { color: #b42318; font-weight: bold; white-space: nowrap; }
+  /* 3ب: تقويم السنة */
+  .cyear { display: flex; align-items: center; gap: 8px; }
+  .cyear b { font-size: 22px; color: #12365a; min-width: 60px; text-align: center; }
+  .cleg { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; margin-bottom: 12px; align-items: center; }
+  .cleg span { display: inline-flex; align-items: center; gap: 6px; }
+  .cleg i { width: 18px; height: 18px; border-radius: 5px; display: inline-block; border: 1px solid #c7ced8; }
+  .cleg i.c-off { background: #dbeafe; } .cleg i.c-hol { background: #000; } .cleg i.c-today { border: 2px solid #d64545; }
+  .cgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 1100px) { .cgrid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 760px) { .cgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+  @media (max-width: 460px) { .cgrid { grid-template-columns: 1fr; } }
+  .cm { border: 1px solid #e3e8ef; border-radius: 12px; padding: 8px; background: #fff; }
+  .cm h3 { margin: 0 0 6px; font-size: 15px; text-align: center; color: #12365a; }
+  .cm table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .cm th { font-size: 11px; color: #6b7280; font-weight: normal; padding: 2px 0; background: none; }
+  .cm td { text-align: center; padding: 0; height: 30px; }
+  .cm td button { width: 100%; height: 28px; border: 1px solid transparent; background: none; border-radius: 7px; font-family: inherit; font-size: 13px; cursor: pointer; color: #1d2430; }
+  .cm td button:hover { border-color: #3b97d3; }
+  .cm td button.off { background: #dbeafe; color: #1e3a8a; }
+  .cm td button.hol { background: #000; color: #fff; }
+  .cm td button.today { border: 2px solid #d64545; font-weight: bold; }
   /* 3ب: قوايم النهارده بتتفتح وتتقفل بسهم */
   .dl { border-bottom: 1px solid #eef1f5; }
   .dl:last-child { border-bottom: 0; }
@@ -678,6 +699,19 @@
       <thead><tr><th class="srt" onclick="sortBy('daily','n')">م<span class="ar" data-t="daily" data-k="n">⇅</span></th><th class="srt" onclick="sortBy('daily','code')">الكود<span class="ar" data-t="daily" data-k="code">⇅</span></th><th class="srt" onclick="sortBy('daily','name')">الاسم<span class="ar" data-t="daily" data-k="name">⇅</span></th><th class="srt" onclick="sortBy('daily','site')">الموقع<span class="ar" data-t="daily" data-k="site">⇅</span></th><th class="srt" onclick="sortBy('daily','dept')">القسم<span class="ar" data-t="daily" data-k="dept">⇅</span></th><th class="srt shcol hide" onclick="sortBy('daily','shift')">الوردية<span class="ar" data-t="daily" data-k="shift">⇅</span></th><th class="srt" onclick="sortBy('daily','in')">الحضور<span class="ar" data-t="daily" data-k="in">⇅</span></th><th class="srt" onclick="sortBy('daily','out')">الانصراف<span class="ar" data-t="daily" data-k="out">⇅</span></th></tr></thead>
       <tbody id="daily"><tr><td colspan="7" class="muted">اختار اليوم</td></tr></tbody>
     </table></div>
+  </div>
+  </section>
+
+  <!-- 3ب: تقويم السنة -->
+  <section class="tabp" data-tab="cal">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">📆 تقويم السنة</h2>
+      <div class="cyear"><button class="btn sec" onclick="calGo(-1)" title="السنة اللي فاتت">▶</button><b id="calY">—</b><button class="btn sec" onclick="calGo(1)" title="السنة الجاية">◀</button><button class="btn sec sm" onclick="calGo(0)">السنة دي</button></div>
+    </div>
+    <div class="cleg"><span><i class="c-off"></i>إجازة أسبوعية</span><span><i class="c-hol"></i>إجازة رسمية</span><span><i class="c-today"></i>النهارده</span><span class="muted">دوس على أي يوم يفتحلك «الحضور اليومي» بتاعه</span></div>
+    <div class="cgrid" id="calGrid"><p class="muted">جاري التحميل…</p></div>
+    <div class="hint" id="calSum" style="margin-top:12px"></div>
   </div>
   </section>
 
@@ -1390,12 +1424,56 @@ function setAppr(i, el){
   }).catch(function(){ el.checked = !el.checked; msg('listMsg', 'مفيش نت — جرّب تاني'); });
 }
 
+/* ============ 3ب: تقويم السنة ============ */
+var CALY = null, CALD = null;   // السنة المعروضة، والبيانات (الإجازات الرسمية + أيام الإجازة الأسبوعية)
+var CAL_M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+var CAL_D = ['سبت', 'حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'];   // الأسبوع بيبدأ السبت
+function loadCal(){
+  if (!CALY) CALY = Number(cairo(new Date()).slice(0, 4));
+  return api({ action: 'admin_hols' }).then(function(r){
+    if (!r.ok) { $('calGrid').innerHTML = '<div class="msg err" style="display:block">' + esc(r.error) + '</div>'; return false; }
+    CALD = { hols: r.rows || [], off: r.off_days || [5] }; renderCal();
+  }).catch(function(){ $('calGrid').innerHTML = '<p class="muted">مفيش نت — دوس تحديث</p>'; return false; });
+}
+function calGo(d){ CALY = d ? CALY + d : Number(cairo(new Date()).slice(0, 4)); if (CALD) renderCal(); else loadCal(); }
+function calYmd(y, m, d){ return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d; }
+function renderCal(){
+  var y = CALY, today = cairo(new Date()), hol = {};
+  $('calY').textContent = y;
+  CALD.hols.forEach(function(h){
+    var a = new Date(h.from + 'T12:00:00Z'), b = new Date((h.to || h.from) + 'T12:00:00Z');
+    for (var t = a; t <= b; t = new Date(t.getTime() + 86400000)) hol[t.toISOString().slice(0, 10)] = h.name;
+  });
+  var work = 0, offN = 0, holN = 0, html = '';
+  for (var m = 1; m <= 12; m++) {
+    var first = new Date(Date.UTC(y, m - 1, 1)), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var col = (first.getUTCDay() + 1) % 7, cells = [];
+    for (var i = 0; i < col; i++) cells.push('<td></td>');
+    for (var d = 1; d <= days; d++) {
+      var ymd = calYmd(y, m, d), dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), u = dow === 0 ? 7 : dow;
+      var isOff = CALD.off.indexOf(u) >= 0, hn = hol[ymd];
+      if (hn) holN++; else if (isOff) offN++; else work++;
+      var cls = (hn ? 'hol' : isOff ? 'off' : '') + (ymd === today ? ' today' : '');
+      cells.push('<td><button type="button" class="' + cls + '" title="' + esc(ymd.split('-').reverse().join('/') + (hn ? ' — ' + hn : isOff ? ' — إجازة أسبوعية' : '')) + '" onclick="calOpen(\'' + ymd + '\')">' + d + '</button></td>');
+    }
+    while (cells.length % 7) cells.push('<td></td>');
+    var rows = ''; for (var k = 0; k < cells.length; k += 7) rows += '<tr>' + cells.slice(k, k + 7).join('') + '</tr>';
+    html += '<div class="cm"><h3>' + CAL_M[m - 1] + ' ' + y + '</h3><table><thead><tr>' + CAL_D.map(function(x){ return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  $('calGrid').innerHTML = html;
+  var hl = CALD.hols.filter(function(h){ return String(h.from).slice(0, 4) == y || String(h.to || h.from).slice(0, 4) == y; });
+  $('calSum').innerHTML = 'سنة <b>' + y + '</b>: <b>' + work + '</b> يوم شغل، <b>' + offN + '</b> يوم إجازة أسبوعية، <b>' + holN + '</b> يوم إجازة رسمية' +
+    (hl.length ? '<br>الإجازات الرسمية: ' + hl.map(function(h){ return esc(h.name) + ' (' + esc(h.from.slice(8, 10) + '/' + h.from.slice(5, 7)) + (h.to && h.to !== h.from ? ' – ' + esc(h.to.slice(8, 10) + '/' + h.to.slice(5, 7)) : '') + ')'; }).join('، ')
+      : '<br><span class="muted">مفيش إجازات رسمية متسجلة للسنة دي — ضيفها من تاب «🎉 الإجازات الرسمية».</span>');
+}
+function calOpen(ymd){ $('dDate').value = ymd; TAB_LOADED.daily = false; goTab('daily'); }
+
 /* 3ب: زرار تحديث واحد فوق — بيحدّث كل اللي في التاب المفتوح */
 var TAB_LOADERS = {
   dash: function(){ return [loadDash()]; }, reqs: function(){ return [loadReqs(), load()]; }, punches: function(){ return [loadPunches()]; },
   places: function(){ return [loadSites()]; }, workers: function(){ return [load()]; }, daily: function(){ return [loadDaily()]; },
   hols: function(){ return [loadHols()]; }, logv: function(){ return [loadLogv()]; }, report: function(){ return [loadReport()]; },
-  settings: function(){ return [loadSet(), loadArchives()]; }
+  settings: function(){ return [loadSet(), loadArchives()]; }, cal: function(){ return [loadCal()]; }
 };
 function refreshTab(btn){
   var f = TAB_LOADERS[CUR_TAB] || TAB_LOADERS.workers;
@@ -1914,7 +1992,8 @@ var TABS = [
   { id: 'settings', t: '⚙️ الشيت والإعدادات',   c: '#5b6575' },
   { id: 'logv',     t: '📒 السجل',              c: '#0e7490' },
   { id: 'daily',    t: '🗓️ الحضور اليومي',      c: '#d97706' },
-  { id: 'report',   t: '💰 تقرير الشهر',         c: '#0f766e' }
+  { id: 'report',   t: '💰 تقرير الشهر',         c: '#0f766e' },
+  { id: 'cal',      t: '📆 تقويم السنة',         c: '#7c3aed', wide: true }   // 3ب
 ];
 var TAB_ORDER = TABS.map(function(t){ return t.id; }), CUR_TAB = null, TAB_LOADED = {};
 function tabKey(){ return 'alb_tabs_' + ((ME && ME.u) || 'x'); }
@@ -1971,6 +2050,7 @@ function showTab(id){
     if (id === 'dash') loadDash();
     if (id === 'report') loadReport();
     if (id === 'settings') loadSet();
+    if (id === 'cal') loadCal();
   }
 }
 function saveTabOrder(){
